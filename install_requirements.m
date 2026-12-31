@@ -1,24 +1,22 @@
 function install_requirements(mode)
-%INSTALL_REQUIREMENTS  One-click setup for YOLO26 Deployment Studio.
+%INSTALL_REQUIREMENTS  One-click setup for YOLO26 Deployment Studio V2.
 %
 %   Open this file and press Run (or type install_requirements) to prepare
-%   a computer for the app. The script:
+%   a computer for Object Detection & Scene Text OCR (YOLO26-Text + PP-OCRv5).
+%   The script:
 %     1. Checks the MATLAB release.
 %     2. Checks every required MathWorks toolbox / support package and opens
 %        Add-On Explorer with all missing items listed (one click per item).
 %     3. Checks the C++ compiler (MSVC) and, if missing, offers to install
 %        Visual Studio 2022 Build Tools (C++ workload).
-%     4. Checks the NVIDIA GPU and driver.
+%     4. Checks the NVIDIA GPU, driver, and TensorRT GPU Coder library.
 %     5. Finds Python 3. If none is found, downloads and installs
 %        Python 3.11.9 for the current user (no admin rights needed).
-%     6. Installs the Python packages used by the ONNX / PT2 export scripts.
-%     7. Offers to install the YOLO26 Deployment Studio app (.mlappinstall).
+%     6. Installs the Python packages used by the ONNX / PT2 / OCR exporters.
+%     7. Offers to install YOLO26 Deployment Studio V2 (.mlappinstall).
 %
 %   install_requirements("CheckOnly") only reports the status and does not
 %   download or install anything.
-%
-%   The script can be run any number of times; items that are already
-%   installed are skipped.
 
     if nargin < 1; mode = "Install"; end
     checkOnly = strcmpi(string(mode), "CheckOnly");
@@ -27,14 +25,14 @@ function install_requirements(mode)
     PY_VERSION     = "3.11.9";
     PY_URL         = "https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe";
     VS_URL         = "https://aka.ms/vs/17/release/vs_BuildTools.exe";
-    PIP_PINNED     = "torch==2.8.0 torchvision==0.23.0 ultralytics==8.4.137 onnx==1.19.0";
-    PIP_LATEST     = "torch torchvision ultralytics==8.4.137 onnx";
-    APP_FILE       = "YOLO26 Deployment Studio.mlappinstall";
+    PIP_PINNED     = "torch==2.8.0 torchvision==0.23.0 ultralytics==8.4.137 onnx==1.19.0 scipy";
+    PIP_LATEST     = "torch torchvision ultralytics==8.4.137 ""onnx>=1.12.0,<2.0.0"" scipy";
+    APP_FILE       = "YOLO26 Deployment Studio V2.mlappinstall";
 
     rootDir = fileparts(mfilename('fullpath'));
     summary = strings(0, 3);   % [Item, Status, Detail]
 
-    printHeader("YOLO26 Deployment Studio - Requirements Setup");
+    printHeader("YOLO26 Deployment Studio V2 - Requirements Setup");
     if checkOnly; fprintf('Mode: CHECK ONLY (nothing will be installed)\n'); end
 
     %% 1) MATLAB release ----------------------------------------------------
@@ -44,7 +42,7 @@ function install_requirements(mode)
         fprintf('  [OK]      MATLAB %s\n', rel);
         summary(end+1, :) = ["MATLAB release", "OK", rel];
     else
-        fprintf('  [WARNING] MATLAB %s detected. The app was developed and tested on %s.\n', rel, TESTED_RELEASE);
+        fprintf('  [WARNING] MATLAB %s detected. V2 was developed and tested on %s.\n', rel, TESTED_RELEASE);
         summary(end+1, :) = ["MATLAB release", "WARNING", rel + " (tested on " + TESTED_RELEASE + ")"];
     end
 
@@ -153,7 +151,7 @@ function install_requirements(mode)
                     fprintf('  Downloading Visual Studio Build Tools installer...\n');
                     websave(vsExe, VS_URL);
                     fprintf('  Installing (a Windows permission prompt will appear, this can take a long time)...\n');
-                    st = system(sprintf('"%s" --passive --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended', vsExe));
+                    st = runCmd(sprintf('"%s" --passive --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended', vsExe));
                     installed = any(st == [0 3010]);
                     if installed
                         fprintf('  [OK]      Build Tools installed. Restart MATLAB, then run: mex -setup C++\n');
@@ -173,7 +171,7 @@ function install_requirements(mode)
     end
 
     %% 4) NVIDIA GPU ---------------------------------------------------------
-    printSection("4/7  NVIDIA GPU");
+    printSection("4/7  NVIDIA GPU & TensorRT");
     try
         g = gpuDevice;
         cc_ = str2double(g.ComputeCapability);
@@ -182,8 +180,7 @@ function install_requirements(mode)
         if cc_ < 7.0
             fprintf('  [WARNING] No Tensor Cores (CC < 7.0): FP16 will not be faster than FP32.\n');
         end
-        
-        % Check NVIDIA TensorRT library for GPU Coder
+
         try
             if ~isempty(which('gpucoder.installTensorRT'))
                 if gpucoder.internal.isTensorRTInstalled()
@@ -224,7 +221,7 @@ function install_requirements(mode)
             pyInst = fullfile(tempdir, "python-" + PY_VERSION + "-amd64.exe");
             websave(pyInst, PY_URL);
             fprintf('  Installing Python %s for the current user (silent)...\n', PY_VERSION);
-            st = system(sprintf('"%s" /quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1 InstallLauncherAllUsers=0 Include_test=0', pyInst));
+            st = runCmd(sprintf('"%s" /quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1 InstallLauncherAllUsers=0 Include_test=0', pyInst));
             cand = string(fullfile(getenv('LOCALAPPDATA'), 'Programs', 'Python', 'Python311', 'python.exe'));
             if st == 0 && isfile(cand)
                 pyExe = cand;
@@ -239,7 +236,6 @@ function install_requirements(mode)
 
     pyOK = false; pyMinor = NaN;
     if strlength(pyExe) > 0
-        % Make the interpreter visible to this MATLAB session and to the app
         pyDir = fileparts(pyExe);
         if ~contains(getenv('PATH'), pyDir, 'IgnoreCase', true)
             setenv('PATH', pyDir + ";" + fullfile(pyDir, "Scripts") + ";" + getenv('PATH'));
@@ -253,7 +249,7 @@ function install_requirements(mode)
             catch
             end
         end
-        [~, vout] = system(sprintf('"%s" -c "import sys; print(sys.version_info[0], sys.version_info[1], sys.version.split()[0])"', pyExe));
+        [~, vout] = runCmd(sprintf('"%s" -c "import sys; print(sys.version_info[0], sys.version_info[1], sys.version.split()[0])"', pyExe));
         parts = split(strtrim(string(vout)));
         if numel(parts) >= 3 && parts(1) == "3"
             pyMinor = str2double(parts(2));
@@ -273,25 +269,25 @@ function install_requirements(mode)
     end
 
     %% 6) Python packages ----------------------------------------------------
-    printSection("6/7  Python packages (torch, ultralytics, onnx)");
+    printSection("6/7  Python packages (torch, ultralytics, onnx, scipy, numpy)");
     if pyOK
-        checkCmd = sprintf('"%s" -c "import torch, ultralytics, onnx; print(torch.__version__, ultralytics.__version__, onnx.__version__)"', pyExe);
-        [st, out] = system(checkCmd);
+        checkCmd = sprintf('"%s" -c "import torch, ultralytics, onnx, scipy, numpy; print(torch.__version__, ultralytics.__version__, onnx.__version__, scipy.__version__)"', pyExe);
+        [st, out] = runCmd(checkCmd);
         if st ~= 0 && ~checkOnly
             if pyMinor <= 13
-                pkgs = PIP_PINNED;     % versions the app was tested with
+                pkgs = PIP_PINNED;
             else
-                pkgs = PIP_LATEST;     % torch 2.8.0 has no wheels for this Python
+                pkgs = PIP_LATEST;
             end
             fprintf('  Installing: %s\n  This downloads several hundred MB and can take a few minutes...\n\n', pkgs);
-            system(sprintf('"%s" -m pip install --disable-pip-version-check %s', pyExe, pkgs), '-echo');
-            [st, out] = system(checkCmd);
+            runCmdEcho(sprintf('"%s" -m pip install --disable-pip-version-check %s', pyExe, pkgs));
+            [st, out] = runCmd(checkCmd);
         end
         if st == 0
             v = split(strtrim(string(out)));
-            v = v(end-2:end);
-            fprintf('\n  [OK]      torch %s | ultralytics %s | onnx %s\n', v(1), v(2), v(3));
-            summary(end+1, :) = ["Python packages", "OK", "torch " + v(1) + ", ultralytics " + v(2) + ", onnx " + v(3)];
+            v = v(end-3:end);
+            fprintf('\n  [OK]      torch %s | ultralytics %s | onnx %s | scipy %s\n', v(1), v(2), v(3), v(4));
+            summary(end+1, :) = ["Python packages", "OK", "torch " + v(1) + ", ultralytics " + v(2) + ", onnx " + v(3) + ", scipy " + v(4)];
         else
             fprintf('  [MISSING] Packages are not installed. Manual command:\n            "%s" -m pip install %s\n', pyExe, PIP_PINNED);
             summary(end+1, :) = ["Python packages", "MISSING", "pip install " + PIP_PINNED];
@@ -301,37 +297,60 @@ function install_requirements(mode)
         summary(end+1, :) = ["Python packages", "SKIPPED", "Python not available"];
     end
 
-    %% 7) YOLO26 Deployment Studio app --------------------------------------
-    printSection("7/7  YOLO26 Deployment Studio app");
+    %% 7) YOLO26 Deployment Studio V2 app ------------------------------------
+    printSection("7/7  YOLO26 Deployment Studio V2 app");
     appInstalled = false;
     try
         info = matlab.apputil.getInstalledAppInfo;
-        appInstalled = ~isempty(info) && any(contains(string({info.name}), "YOLO26", 'IgnoreCase', true));
+        if ~isempty(info)
+            names = string({info.name});
+            vers  = string({info.version});
+            appInstalled = any(contains(names, "YOLO26", 'IgnoreCase', true) & ...
+                              (contains(names, "V2", 'IgnoreCase', true) | startsWith(vers, "2.")));
+        end
     catch
     end
-    appPath = fullfile(rootDir, APP_FILE);
+    appCandidates = [ ...
+        fullfile(rootDir, "YOLO26 Deployment Studio V2.mlappinstall"), ...
+        fullfile(rootDir, "YOLO26.Deployment.Studio.V2.mlappinstall")];
+    appPath = "";
+    for ci = 1:numel(appCandidates)
+        if isfile(appCandidates(ci))
+            appPath = appCandidates(ci);
+            break;
+        end
+    end
+    if strlength(appPath) == 0
+        dApp = dir(fullfile(rootDir, '*YOLO26*V2*.mlappinstall'));
+        if ~isempty(dApp)
+            appPath = string(fullfile(dApp(1).folder, dApp(1).name));
+        end
+    end
     if appInstalled
-        fprintf('  [OK]      App is installed (APPS tab).\n');
-        summary(end+1, :) = ["YOLO26 Deployment Studio", "OK", "Installed"];
-    elseif isfile(appPath) && ~checkOnly
-        choice = questdlg('Install the YOLO26 Deployment Studio app into the MATLAB APPS gallery now?', ...
-            'Install App', 'Install', 'Skip', 'Install');
+        fprintf('  [OK]      YOLO26 Deployment Studio V2 is installed (APPS tab).\n');
+        summary(end+1, :) = ["YOLO26 Deployment Studio V2", "OK", "Installed"];
+    elseif strlength(appPath) > 0 && isfile(appPath) && ~checkOnly
+        [~, foundBase, foundExt] = fileparts(char(appPath));
+        foundName = string([foundBase foundExt]);
+        choice = questdlg('Install YOLO26 Deployment Studio V2 into the MATLAB APPS gallery now?', ...
+            'Install App V2', 'Install', 'Skip', 'Install');
         if strcmp(choice, 'Install')
             try
-                matlab.apputil.install(appPath);
-                fprintf('  [OK]      App installed. Open it from the APPS tab.\n');
-                fprintf('            Note: do not launch it while the current folder contains YOLO26App_eng.m.\n');
-                summary(end+1, :) = ["YOLO26 Deployment Studio", "OK", "Installed now"];
+                matlab.apputil.install(char(appPath));
+                fprintf('  [OK]      App installed from %s. Open it from the APPS tab.\n', foundName);
+                fprintf('            Tip: Uninstall older v1.0 YOLO26 apps via Add-On Manager to prevent path shadowing.\n');
+                summary(end+1, :) = ["YOLO26 Deployment Studio V2", "OK", "Installed now (" + foundName + ")"];
             catch ex
                 fprintf('  [ERROR]   %s\n', ex.message);
-                summary(end+1, :) = ["YOLO26 Deployment Studio", "MISSING", "Double-click " + APP_FILE];
+                summary(end+1, :) = ["YOLO26 Deployment Studio V2", "MISSING", "Double-click " + foundName];
             end
         else
-            summary(end+1, :) = ["YOLO26 Deployment Studio", "SKIPPED", "Double-click " + APP_FILE];
+            summary(end+1, :) = ["YOLO26 Deployment Studio V2", "SKIPPED", "Double-click " + foundName];
         end
     else
-        fprintf('  [INFO]    App not installed. Double-click "%s" to install it.\n', APP_FILE);
-        summary(end+1, :) = ["YOLO26 Deployment Studio", "NOT INSTALLED", APP_FILE];
+        fprintf('  [INFO]    V2 installer not found next to this script (%s).\n', APP_FILE);
+        fprintf('            Download it from GitHub Releases or run build_protected_package.\n');
+        summary(end+1, :) = ["YOLO26 Deployment Studio V2", "NOT INSTALLED", APP_FILE];
     end
 
     %% Summary ---------------------------------------------------------------
@@ -345,16 +364,29 @@ function install_requirements(mode)
         fprintf('  Some requirements still need attention (see MISSING / RESTART above).\n');
         fprintf('  Finish the Add-On Explorer installs, restart MATLAB if requested, then run install_requirements again.\n');
     else
-        fprintf('  All required components are ready. Launch YOLO26 Deployment Studio from the APPS tab.\n');
+        fprintf('  All required components are ready. Launch YOLO26 Deployment Studio V2 from the APPS tab.\n');
     end
     fprintf('\n');
 end
 
 % ===========================================================================
+function [st, out] = runCmd(cmd)
+    cmdChar = char(cmd);
+    if ispc && startsWith(strtrim(cmdChar), '"')
+        cmdChar = ['"' cmdChar '"'];
+    end
+    [st, out] = system(cmdChar);
+end
+
+function runCmdEcho(cmd)
+    cmdChar = char(cmd);
+    if ispc && startsWith(strtrim(cmdChar), '"')
+        cmdChar = ['"' cmdChar '"'];
+    end
+    system(cmdChar, '-echo');
+end
+
 function pyExe = findPython()
-    % Locate a real Python 3 interpreter (no hardcoded paths).
-    % Order: MATLAB pyenv -> Windows 'py' launcher -> python.exe on PATH.
-    % Microsoft Store alias stubs (WindowsApps) are skipped.
     pyExe = "";
     isReal = @(p) strlength(p) > 0 && isfile(p) && ~contains(p, "WindowsApps", 'IgnoreCase', true);
     try

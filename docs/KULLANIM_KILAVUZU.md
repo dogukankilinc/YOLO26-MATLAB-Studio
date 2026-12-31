@@ -1,10 +1,10 @@
 <div align="center">
 
-# YOLO26 Deployment Studio — Kullanım Kılavuzu
+# YOLO26 Deployment Studio V2 — Kullanım Kılavuzu
 
-**Tüm ekranlar için adım adım rehber: Host Windows, NVIDIA Jetson ve NVIDIA DRIVE iş akışları**
+**Tüm ekranlar için adım adım rehber: Object Detection & Scene Text OCR — Host Windows, NVIDIA Jetson ve NVIDIA DRIVE iş akışları**
 
-[README (English)](../README.md) · [README (Türkçe)](../README_TR.md) · [English Manual → USER_MANUAL.md](USER_MANUAL.md)
+[README (English)](../README.md) · [README (Türkçe)](../README_TR.md) · [English Manual → USER_MANUAL.md](USER_MANUAL.md) · [AGX Orin FPS Raporu](reports/AGX_Orin_YOLO26_Full_FPS_Report.md)
 
 </div>
 
@@ -56,13 +56,21 @@
 21. [Ölçülen süreler](#21-ölçülen-süreler)
 22. [Sorun giderme](#22-sorun-giderme)
 
+**Bölüm VIII – Sürüm 2.0 (Sahne Metni OCR, ONNX Öncelikli İş Akışı ve AGX Orin Benchmarkları)**
+
+23. [Çift görev seçici (Object Detection / Text OCR)](#23-çift-görev-seçici-object-detection--text-ocr)
+24. [İki aşamalı Sahne Metni OCR iş akışı](#24-i̇ki-aşamalı-sahne-metni-ocr-iş-akışı)
+25. [Otomatik üretilen Jetson Simulink modelleri ve YOLO26OCR API](#25-otomatik-üretilen-jetson-simulink-modelleri-ve-yolo26ocr-api)
+26. [Doğrulanmış AGX Orin benchmarkları ve model seçim rehberi](#26-doğrulanmış-agx-orin-benchmarkları-ve-model-seçim-rehberi)
+27. [v1.0'dan geçiş ve boşluklu Add-On yolu notları](#27-v10dan-geçiş-ve-boşluklu-add-on-yolu-notları)
+
 ---
 
 # Bölüm I – Başlarken
 
 ## 1. Başlamadan önce
 
-1. [README](../README.md#gereksinimler)'deki gereksinimlerin kurulu olduğundan emin olun — en hızlı yol `install_requirements.m`'yi bir kez çalıştırmaktır.
+1. [README (Türkçe)](../README_TR.md#gereksinimler)'deki gereksinimlerin kurulu olduğundan emin olun — en hızlı yol `install_requirements.m`'yi bir kez çalıştırmaktır.
 2. Uygulamayı başlatın: **APPS → YOLO26 Deployment Studio**.
 3. Sağ üstteki **⚙ System Scan** ① düğmesine tıklayın. MATLAB sürümünü, seçili C++ derleyicisini, GPU'yu ve compute capability değerini, dört temel toolbox'ı ve cuDNN / TensorRT kod üretim arayüzlerinin kullanılabilirliğini kontrol eder.
 
@@ -548,3 +556,71 @@ sequenceDiagram
 | İlk MEX çağrısı çok yavaş | TensorRT motoru oluşturuluyor | Bekleyin; sonraki çağrılar hızlıdır. |
 | Kamera listesinde yalnızca *Simulation Mode* | USB Webcams destek paketi eksik / kamera yok | Kurun, **🔄 Refresh**'e basın. |
 | LIB derlemesinde arayüz donuyor | LIB derlemeleri senkron | Bekleyin. |
+
+---
+
+# Bölüm VIII – Sürüm 2.0 (Sahne Metni OCR, ONNX Öncelikli İş Akışı ve AGX Orin Benchmarkları)
+
+## 23. Çift görev seçici (Object Detection / Text OCR)
+
+Sürüm 2.0, sol panelin en üstüne özel V2 logosuyla birlikte bir **TASK** seçicisi (`Object Detection` / `Text OCR`) ekler. Görev seçildiğinde iş akışı menüsü, model boyutları, çözünürlük seçici, durum lambası, hedef özeti, mimari diyagramı ve **Real-time Test** sekmesi (`DETECTED` vs. `WORDS FOUND` + canlı okunan metin kutusu) otomatik güncellenir.
+
+![YOLO26 Deployment Studio V2 Ana Arayüz](screenshots/v2/ui_studio_overview.png)
+
+- **Object Detection:** `ONNX Workflow` (önerilen) veya `PT2 Workflow` ile `YOLO26n / s / m / l / x` (`640×640`, COCO 80 sınıf).
+- **Text OCR:** `640×640`, `960×960`, `1280×1280` veya `1920×1920` çözünürlüklerde `YOLO26n / s / m / l / x-Text` (döndürülmüş kutular — OBB).
+
+## 24. İki aşamalı Sahne Metni OCR iş akışı
+
+**Text OCR** modunda dört seçenek sunulur:
+
+| OCR Modu | Aşama 1 (Tespit) | Aşama 2 (Tanıma) | Önerilen Kullanım |
+|---|---|---|---|
+| **ONNX Full OCR** *(varsayılan)* | `YOLO26-Text` OBB (`dlnetwork`, 9 ham stride haritası) | 3 parçalı `PP-OCRv5` (`cnn` + özel CUDA SVTR + `tail`, `[48, 320, 3, 8]`) | PC ve AGX Orin'de en yüksek hız ve tam metin okuma |
+| **ONNX Det Only** | `YOLO26-Text` OBB (`dlnetwork`) | — | En yüksek FPS metin yeri tespiti (AGX Orin'de `54,56 FPS`) |
+| **PT2 Full OCR** | `YOLO26-Text` (`ExportedProgram`) | `PP-OCRv5` (`ExportedProgram`) | PyTorch EXIR karşılaştırma / araştırma |
+| **PT2 Det Only** | `YOLO26-Text` (`ExportedProgram`) | — | PyTorch EXIR salt tespit testi |
+
+Tanıyıcı, yerel Türkçe karakterler (`ğ ü ş ı ö ç İ`) dahil **838 Latin karakteri** destekler ve düşük güvende otomatik 180° yön düzeltmesi uygular.
+
+![Gerçek Zamanlı 2 Aşamalı Sahne Metni OCR Sekmesi](screenshots/v2/ui_realtime_ocr.png)
+
+![Eğik OBB ve Yerel Türkçe Karakterler OCR Demosu](screenshots/v2/demo_ocr_turkish_and_obb.png)
+
+## 25. Otomatik üretilen Jetson Simulink modelleri ve YOLO26OCR API
+
+**Generate Jetson Simulink** düğmesi aktif göreve göre tam Embedded Coder + GPU Coder Simulink modelini üretir (`YOLO26_Jetson_Auto`, `YOLO26_OCR_Jetson_Auto` veya `YOLO26_TextDet_Jetson_Auto`): V4L2 kamera yakalama, ön işleme, TensorRT/cuDNN çıkarım, görselleştirme, SDL ekran ve `CLOCK_MONOTONIC` FPS telemetrisi hazırdır.
+
+![Otomatik Üretilen NVIDIA Jetson Simulink Modelleri](screenshots/v2/simulink_jetson_pipelines.png)
+
+Arayüz dışında betik veya toplu test için `YOLO26OCR` sınıfını doğrudan çağırabilirsiniz:
+
+```matlab
+ocr = YOLO26OCR(Backend="auto", DetectorInputSize=640);
+res = ocr.recognize(imread("sample_image.png"));
+disp(res.FullText);
+ocr.visualize(imread("sample_image.png"), res);
+```
+
+## 26. Doğrulanmış AGX Orin benchmarkları ve model seçim rehberi
+
+Tüm V2 performans ölçümleri doğrudan **NVIDIA Jetson AGX Orin Developer Kit** (`MAXN`, SM `8.7`, CUDA `11.4`, cuDNN `8.6`, TensorRT `8.5`, OpenCV `4.5.4`) üzerinde MATLAB **R2026a Update 4**, canlı `/dev/video0` USB kamera (`640×480 @ 30 FPS`), `SDL_VIDEODRIVER=dummy` ve kararlı medyan `CLOCK_MONOTONIC` zamanlamasıyla alınmıştır (`131 / 132` OK; `87 / 87` ONNX `%100`).
+
+![NVIDIA Jetson AGX Orin Simulink Compute FPS Benchmarkları](screenshots/v2/benchmark_agx_orin_fps.png)
+
+| Kullanım Senaryosu | Önerilen Yapılandırma | Doğrulanmış Compute FPS | Notlar |
+|---|---|---:|---|
+| **En Hızlı Object Detection** | `YOLO26n @ 640` · **ONNX** · `TensorRT FP32` | **`33,90 FPS`** (`29,50 ms`) | `3,7 s` hızlı açılış için `cuDNN FP32` (`31,10 FPS`) |
+| **En Hızlı Tam 2 Aşamalı OCR** | `YOLO26n-Text @ 640` · **ONNX** · `TensorRT FP16` | **`24,82 FPS`** (`40,29 ms`) | Canlı kamera akışı `18,94 FPS` |
+| **Yoğun / Küçük Metin OCR** | `YOLO26s-Text @ 1280` · **ONNX** · `TensorRT FP16` | **`11,63 FPS`** (`85,95 ms`) | Doğruluk ve çözünürlük dengesi |
+| **Çok Yüksek Çözünürlüklü OCR** | `YOLO26n-Text @ 1920` · **ONNX** · `TensorRT FP16` | **`8,80 FPS`** (`113,70 ms`) | Gerçek zamanlı akışta `x@1920` yerine önerilir |
+| **En Hızlı Metin Tespiti** | `YOLO26n-Text @ 640` · **ONNX** · `TensorRT FP16` | **`54,56 FPS`** (`18,33 ms`) | `cuDNN FP32`: `54,53 FPS`, `7,7 s` ilk açılış |
+
+Tam rapor ve ham CSV veri setleri: [AGX_Orin_YOLO26_Full_FPS_Report.md](reports/AGX_Orin_YOLO26_Full_FPS_Report.md) · [Etkileşimli HTML Rapor](reports/AGX_Orin_YOLO26_Full_FPS_Report.html).
+
+## 27. v1.0'dan geçiş ve boşluklu Add-On yolu notları
+
+1. **Önce eski v1.0 eklentilerini kaldırın:** V2'yi kurmadan önce MATLAB **Add-On Manager** üzerinden `YOLO26 GPU Coder Deployment Studio`, `YOLO26 GPU Coder Studio` veya `YOLO26 GPU Studio TR` eklentilerini kaldırın.
+2. **Başlangıç model paketi (`96,5 MB`):** V2 `.mlappinstall` paketi **14 Nano başlangıç modeli** içerir (`YOLO26n` ObjDet + `YOLO26n-Text` @ `640/960/1280/1920` ONNX + `640` PT2 + `PP-OCRv5`). Daha büyük `s / m / l / x` modelleri ilk seçimde otomatik indirilip dönüştürülür.
+3. **Boşluklu Add-On yolu koruması:** MATLAB eklentileri boşluklu klasörlere (`MATLAB Add-Ons\...`) kurduğundan, V2 kod üretimi ve Simulink derlemelerini otomatik olarak yazılabilir ve boşluksuz bir dizinde (`tempdir\YOLO26_Studio_V2_Work`) yürütür ve Windows `cmd.exe` Python çağrılarını güvenle tırnaklar.
+4. **Kaynak koruma notu:** Çekirdek arayüz, iş akışı ve orkestrasyon modülleri (`17` dosya) MATLAB P-code (`.p`) ile kilitlidir. Yalnızca GPU Coder / Simulink'in teknik olarak zorunlu kıldığı `13` `%#codegen` çekirdeği + `yolo26_clock.h` ve `6` Python export betiği okunabilir bırakılmıştır.

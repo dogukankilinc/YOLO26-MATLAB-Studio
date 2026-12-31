@@ -1,10 +1,10 @@
 <div align="center">
 
-# YOLO26 Deployment Studio — User Manual
+# YOLO26 Deployment Studio V2 — User Manual
 
-**Step-by-step guide for every screen: Host Windows, NVIDIA Jetson and NVIDIA DRIVE workflows**
+**Step-by-step guide for every screen: Object Detection & Scene Text OCR across Host Windows, NVIDIA Jetson and NVIDIA DRIVE**
 
-[README](../README.md) · [Türkçe kılavuz → KULLANIM_KILAVUZU.md](KULLANIM_KILAVUZU.md)
+[README (English)](../README.md) · [README (Türkçe)](../README_TR.md) · [Türkçe kılavuz → KULLANIM_KILAVUZU.md](KULLANIM_KILAVUZU.md) · [AGX Orin FPS Report](reports/AGX_Orin_YOLO26_Full_FPS_Report.md)
 
 </div>
 
@@ -55,6 +55,14 @@
 20. [Outputs and file names](#20-outputs-and-file-names)
 21. [Measured timings](#21-measured-timings)
 22. [Troubleshooting](#22-troubleshooting)
+
+**Part VIII – Version 2.0 (Scene Text OCR, ONNX-First & AGX Orin Benchmarks)**
+
+23. [Dual-task selector (Object Detection vs. Text OCR)](#23-dual-task-selector-object-detection-vs-text-ocr)
+24. [Two-stage Scene Text OCR workflow](#24-two-stage-scene-text-ocr-workflow)
+25. [Auto-generated Jetson Simulink pipelines & YOLO26OCR API](#25-auto-generated-jetson-simulink-pipelines--yolo26ocr-api)
+26. [Verified AGX Orin benchmarks & model selection guide](#26-verified-agx-orin-benchmarks--model-selection-guide)
+27. [Upgrading from v1.0 & space-safe Add-On notes](#27-upgrading-from-v10--space-safe-add-on-notes)
 
 ---
 
@@ -548,3 +556,71 @@ The generated models are not saved automatically — use **Save** in Simulink if
 | First MEX call very slow | TensorRT engine build | Wait; later calls are fast. |
 | Only *Simulation Mode* in the camera list | USB Webcams support package missing / no camera | Install it, press **🔄 Refresh**. |
 | UI freezes during LIB build | LIB builds are synchronous | Wait. |
+
+---
+
+# Part VIII – Version 2.0 (Scene Text OCR, ONNX-First & AGX Orin Benchmarks)
+
+## 23. Dual-task selector (Object Detection vs. Text OCR)
+
+Version 2.0 adds a top-level **TASK** switcher in the left sidebar (`Object Detection` / `Text OCR`) with custom V2 branding (`app_icon.png`). Selecting a task dynamically updates the workflow dropdown, model sizes, input resolution controls, status lamp, target summary, architecture diagram, and the **Real-time Test** tab readout (`DETECTED` vs. `WORDS FOUND` + live recognized text area).
+
+![YOLO26 Deployment Studio V2 Main Interface](screenshots/v2/ui_studio_overview.png)
+
+- **Object Detection:** `YOLO26n / s / m / l / x` (`640×640`, COCO 80 classes) using `ONNX Workflow` (recommended) or `PT2 Workflow`.
+- **Text OCR:** `YOLO26n / s / m / l / x-Text` (oriented bounding boxes — OBB) at `640×640`, `960×960`, `1280×1280`, or `1920×1920`.
+
+## 24. Two-stage Scene Text OCR workflow
+
+When **Text OCR** is active, four modes are available:
+
+| OCR Mode | Stage 1 (Detection) | Stage 2 (Recognition) | Recommended Use |
+|---|---|---|---|
+| **ONNX Full OCR** *(default)* | `YOLO26-Text` OBB (`dlnetwork`, 9 raw stride maps) | 3-part `PP-OCRv5` (`cnn` + custom CUDA SVTR + `tail`, `[48, 320, 3, 8]`) | Best speed & full text reading on PC and AGX Orin |
+| **ONNX Det Only** | `YOLO26-Text` OBB (`dlnetwork`) | — | Highest FPS text localization (up to `54.56 FPS` on AGX Orin) |
+| **PT2 Full OCR** | `YOLO26-Text` (`ExportedProgram`) | `PP-OCRv5` (`ExportedProgram`) | PyTorch EXIR comparison / research |
+| **PT2 Det Only** | `YOLO26-Text` (`ExportedProgram`) | — | PyTorch EXIR detector-only test |
+
+The recognizer supports **838 Latin characters**, including full native Turkish diacritics (`ğ ü ş ı ö ç İ`), and applies automatic 180° orientation rescue when confidence is low.
+
+![Real-Time 2-Stage Scene Text OCR Tab](screenshots/v2/ui_realtime_ocr.png)
+
+![Rotated OBB and Native Turkish Diacritics Demo](screenshots/v2/demo_ocr_turkish_and_obb.png)
+
+## 25. Auto-generated Jetson Simulink pipelines & YOLO26OCR API
+
+Clicking **Generate Jetson Simulink** produces the complete Embedded Coder + GPU Coder Simulink model matching your active task (`YOLO26_Jetson_Auto` for Object Detection, `YOLO26_OCR_Jetson_Auto` for 2-Stage Text OCR, or `YOLO26_TextDet_Jetson_Auto` for Det Only), complete with V4L2 camera capture, preprocessing, TensorRT/cuDNN inference, visualization, SDL display, and `CLOCK_MONOTONIC` FPS telemetry.
+
+![Auto-Generated NVIDIA Jetson Simulink Pipelines](screenshots/v2/simulink_jetson_pipelines.png)
+
+For scripting or batch evaluation outside the UI, use the included `YOLO26OCR` class:
+
+```matlab
+ocr = YOLO26OCR(Backend="auto", DetectorInputSize=640);
+res = ocr.recognize(imread("sample_image.png"));
+disp(res.FullText);
+ocr.visualize(imread("sample_image.png"), res);
+```
+
+## 26. Verified AGX Orin benchmarks & model selection guide
+
+All V2 benchmarks were executed directly on an **NVIDIA Jetson AGX Orin Developer Kit** (`MAXN`, SM `8.7`, CUDA `11.4`, cuDNN `8.6`, TensorRT `8.5`, OpenCV `4.5.4`) using MATLAB **R2026a Update 4**, live `/dev/video0` USB camera input (`640×480 @ 30 FPS`), `SDL_VIDEODRIVER=dummy`, and steady-state median `CLOCK_MONOTONIC` timing (`131 / 132` OK; `87 / 87` ONNX `100%`).
+
+![NVIDIA Jetson AGX Orin Simulink Compute FPS Benchmarks](screenshots/v2/benchmark_agx_orin_fps.png)
+
+| Use Case | Recommended Configuration | Verified Compute FPS | Notes |
+|---|---|---:|---|
+| **Fastest Object Detection** | `YOLO26n @ 640` · **ONNX** · `TensorRT FP32` | **`33.90 FPS`** (`29.50 ms`) | Use `cuDNN FP32` (`31.10 FPS`) for `3.7 s` fast boot |
+| **Fastest Full 2-Stage OCR** | `YOLO26n-Text @ 640` · **ONNX** · `TensorRT FP16` | **`24.82 FPS`** (`40.29 ms`) | Live camera stream `18.94 FPS` |
+| **Dense / Small Text OCR** | `YOLO26s-Text @ 1280` · **ONNX** · `TensorRT FP16` | **`11.63 FPS`** (`85.95 ms`) | Balanced accuracy & resolution |
+| **Ultra-High-Res OCR** | `YOLO26n-Text @ 1920` · **ONNX** · `TensorRT FP16` | **`8.80 FPS`** (`113.70 ms`) | Recommended over `x@1920` for real-time feeds |
+| **Fastest Text Localization** | `YOLO26n-Text @ 640` · **ONNX** · `TensorRT FP16` | **`54.56 FPS`** (`18.33 ms`) | `cuDNN FP32`: `54.53 FPS` with `7.7 s` init |
+
+See the complete report and raw CSV datasets: [AGX_Orin_YOLO26_Full_FPS_Report.md](reports/AGX_Orin_YOLO26_Full_FPS_Report.md) · [Interactive HTML Report](reports/AGX_Orin_YOLO26_Full_FPS_Report.html).
+
+## 27. Upgrading from v1.0 & space-safe Add-On notes
+
+1. **Uninstall older v1.0 Add-Ons first:** Open MATLAB **Add-On Manager** and remove `YOLO26 GPU Coder Deployment Studio`, `YOLO26 GPU Coder Studio`, or `YOLO26 GPU Studio TR` before installing `YOLO26 Deployment Studio V2`.
+2. **Starter model bundle (`96.5 MB`):** The V2 `.mlappinstall` includes **14 Nano starter models** (`YOLO26n` ObjDet + `YOLO26n-Text` @ `640/960/1280/1920` ONNX + `640` PT2 + `PP-OCRv5`). Larger `s / m / l / x` variants are downloaded and exported on demand when selected.
+3. **Space-safe Add-On builds:** Because MATLAB installs toolboxes under paths containing spaces (`MATLAB Add-Ons\...`), V2 automatically stages codegen and Simulink builds inside a writable, space-free directory (`tempdir\YOLO26_Studio_V2_Work`) and properly quotes Windows `cmd.exe` Python invocations.
+4. **Source protection note:** Core UI, workflow, and runtime orchestration modules (`17` files) are locked as MATLAB P-code (`.p`). Only the `13` `%#codegen` kernels + `yolo26_clock.h` required by GPU Coder / Simulink, plus the `6` Python export scripts, remain readable as required by MathWorks toolchains.
