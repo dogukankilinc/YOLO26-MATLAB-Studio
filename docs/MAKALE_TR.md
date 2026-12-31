@@ -6,7 +6,7 @@
 
 <img src="app_icon.png" width="120" height="120" alt="YOLO26 Deployment Studio V2 Logo">
 
-# PyTorch’tan NVIDIA Jetson AGX Orin’e Tek Pencerede: YOLO26 Deployment Studio V2
+# ONNX ve PyTorch’tan NVIDIA Jetson AGX Orin’e Tek Pencerede: YOLO26 Deployment Studio V2
 
 **Nesne Tespiti (Object Detection) ve Eğik / Türkçe Karakter Destekli İki Aşamalı Sahne Metni Okuma (Scene Text OCR) için MATLAB, Simulink ve GPU Coder Platformu**
 

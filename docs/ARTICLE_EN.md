@@ -6,7 +6,7 @@
 
 <img src="app_icon.png" width="120" height="120" alt="YOLO26 Deployment Studio V2 Logo">
 
-# From PyTorch to NVIDIA Jetson AGX Orin in One Window: YOLO26 Deployment Studio V2
+# From ONNX & PyTorch to NVIDIA Jetson AGX Orin in One Window: YOLO26 Deployment Studio V2
 
 **A MATLAB, Simulink & GPU Coder Platform for Object Detection and Two-Stage Scene Text OCR (Rotated OBB + Native Latin/Turkish)**
 
