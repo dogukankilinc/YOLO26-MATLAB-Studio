@@ -4,7 +4,7 @@
 
 **Tüm ekranlar için adım adım rehber: Object Detection & Scene Text OCR — Host Windows, NVIDIA Jetson ve NVIDIA DRIVE iş akışları**
 
-[README (English)](../README.md) · [README (Türkçe)](../README_TR.md) · [English Manual → USER_MANUAL.md](USER_MANUAL.md) · [AGX Orin FPS Raporu](reports/AGX_Orin_YOLO26_Full_FPS_Report.md)
+[README (English)](../README.md) · [README (Türkçe)](../README_TR.md) · [Makale (TR)](MAKALE_TR.md) · [Article (EN)](ARTICLE_EN.md) · [English Manual → USER_MANUAL.md](USER_MANUAL.md) · [AGX Orin FPS Raporu](reports/AGX_Orin_YOLO26_Full_FPS_Report.md)
 
 </div>
 

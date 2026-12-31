@@ -1,5 +1,9 @@
 <div align="center">
 
+🌐 **Dil / Language:** [🇬🇧 English (README.md)](README.md) | **🇹🇷 Türkçe** · [📝 Detaylı Türkçe Makale](docs/MAKALE_TR.md)
+
+<br>
+
 <img src="docs/app_icon.png" width="136" height="136" alt="YOLO26 Deployment Studio V2 Logo">
 
 # YOLO26 Deployment Studio V2
@@ -13,7 +17,7 @@
 ![Sürüm](https://img.shields.io/badge/S%C3%BCr%C3%BCm-v2.0.0-brightgreen)
 ![Lisans](https://img.shields.io/badge/Lisans-MIT-green.svg)
 
-🇬🇧 **[English (README.md)](README.md)** · 📖 **[Kullanım Kılavuzu (TR)](docs/KULLANIM_KILAVUZU.md)** · 📖 **[User Manual (EN)](docs/USER_MANUAL.md)** · 📊 **[AGX Orin FPS Raporu](docs/reports/AGX_Orin_YOLO26_Full_FPS_Report.md)** · ⬇️ **[V2 İndir (Releases)](https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases)**
+📝 **[Makale (TR)](docs/MAKALE_TR.md)** · 📝 **[Article (EN)](docs/ARTICLE_EN.md)** · 📖 **[Kullanım Kılavuzu (TR)](docs/KULLANIM_KILAVUZU.md)** · 📖 **[User Manual (EN)](docs/USER_MANUAL.md)** · 📊 **[AGX Orin FPS Raporu](docs/reports/AGX_Orin_YOLO26_Full_FPS_Report.md)** · ⬇️ **[V2 İndir (Releases)](https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases)**
 
 </div>
 
@@ -126,6 +130,8 @@ Bir nesne dedektörünü veya sahne metni okuma (OCR) modelini eğitim ortamınd
 |---|---|
 | `README.md` | İngilizce tanıtım, görsel tur, benchmarklar ve hızlı başlangıç. |
 | `README_TR.md` | Türkçe tanıtım, görsel tur, benchmarklar ve hızlı başlangıç (bu sayfa). |
+| `docs/MAKALE_TR.md` | Resimli V2 teknik makalesi (Türkçe). |
+| `docs/ARTICLE_EN.md` | Resimli V2 teknik makalesi (İngilizce). |
 | `install_requirements.m` | Tek tıkla ortam kurulumu ve V2 uygulama yükleyicisi (boşluklu veya noktalı `.mlappinstall` adlarını otomatik bulur). |
 | `docs/USER_MANUAL.md` | Resimli, kapsamlı kullanım kılavuzu (İngilizce, Parts I–VIII — V2 OCR & benchmarklar dahil). |
 | `docs/KULLANIM_KILAVUZU.md` | Resimli, kapsamlı kullanım kılavuzu (Türkçe, Bölüm I–VIII — V2 OCR & benchmarklar dahil). |

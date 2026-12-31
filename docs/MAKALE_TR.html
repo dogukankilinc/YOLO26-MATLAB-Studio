@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOLO26 Deployment Studio V2 — Türkçe Teknik Makale</title>
+<style>
+:root {
+  --fg: #1f2328; --fg-muted: #59636e; --bg: #ffffff; --bg-subtle: #f6f8fa;
+  --border: #d1d9e0; --link: #0969da;
+  --note: #0969da; --tip: #1a7f37; --important: #8250df; --warning: #9a6700; --caution: #cf222e;
+  --code-bg: rgba(129, 139, 152, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6edf3; --fg-muted: #9198a1; --bg: #0d1117; --bg-subtle: #161b22;
+    --border: #30363d; --link: #58a6ff;
+    --note: #58a6ff; --tip: #3fb950; --important: #a371f7; --warning: #d29922; --caution: #f85149;
+    --code-bg: rgba(110, 118, 129, 0.28);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.62;
+  font-size: 16px;
+}
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+h1, h2, h3, h4 {
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+  line-height: 1.25;
+  font-weight: 650;
+}
+h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+h2 { font-size: 1.45em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; border-radius: 6px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+code {
+  font-family: "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.16em 0.4em;
+  background: var(--code-bg);
+  border-radius: 6px;
+}
+pre {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+pre code { background: transparent; padding: 0; font-size: 0.88em; }
+blockquote {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border-left: 4px solid var(--border);
+  color: var(--fg-muted);
+  background: var(--bg-subtle);
+  border-radius: 0 8px 8px 0;
+}
+blockquote p { margin: 4px 0; }
+blockquote.alert-note { border-left-color: var(--note); color: var(--fg); }
+blockquote.alert-tip { border-left-color: var(--tip); color: var(--fg); }
+blockquote.alert-important { border-left-color: var(--important); color: var(--fg); }
+blockquote.alert-warning { border-left-color: var(--warning); color: var(--fg); }
+blockquote.alert-caution { border-left-color: var(--caution); color: var(--fg); }
+.alert-title { font-weight: 700; margin-bottom: 4px; display: block; font-size: 0.9em; letter-spacing: 0.02em; }
+blockquote.alert-note .alert-title { color: var(--note); }
+blockquote.alert-tip .alert-title { color: var(--tip); }
+blockquote.alert-important .alert-title { color: var(--important); }
+blockquote.alert-warning .alert-title { color: var(--warning); }
+blockquote.alert-caution .alert-title { color: var(--caution); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  display: block;
+  overflow-x: auto;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--bg-subtle); font-weight: 600; }
+tr:nth-child(even) td { background: rgba(129, 139, 152, 0.05); }
+div[align="center"] { text-align: center; }
+div[align="center"] table { display: table; }
+table td[width="50%"] { width: 50%; }
+</style>
+</head>
+<body>
+<main>
+<div align="center">
+<p>🌐 <strong>Dil / Language:</strong> <a href="ARTICLE_EN.html">🇬🇧 Read in English (ARTICLE_EN.md)</a> | <strong>🇹🇷 Türkçe</strong></p>
+<p><br></p>
+<p><img src="app_icon.png" width="120" height="120" alt="YOLO26 Deployment Studio V2 Logo"></p>
+<h1 id="pytorchtan-nvidia-jetson-agx-orine-tek-pencerede-yolo26-deployment-studio-v2">PyTorch’tan NVIDIA Jetson AGX Orin’e Tek Pencerede: YOLO26 Deployment Studio V2</h1>
+<p><strong>Nesne Tespiti (Object Detection) ve Eğik / Türkçe Karakter Destekli İki Aşamalı Sahne Metni Okuma (Scene Text OCR) için MATLAB, Simulink ve GPU Coder Platformu</strong></p>
+<p><img alt="MATLAB" src="https://img.shields.io/badge/MATLAB-R2026a-e16737" />
+<img alt="GPU Coder" src="https://img.shields.io/badge/GPU%20Coder-TensorRT%20%7C%20cuDNN-76b900" />
+<img alt="Hedefler" src="https://img.shields.io/badge/Hedefler-Windows%20%7C%20Jetson%20%7C%20DRIVE-0078d4" />
+<img alt="Sürüm" src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v2.0.0-brightgreen" /></p>
+<p>🇹🇷 <strong><a href="../README_TR.html">Ana Sayfa (README_TR.md)</a></strong> · 📖 <strong><a href="KULLANIM_KILAVUZU.html">Kullanım Kılavuzu (TR)</a></strong> · 📊 <strong><a href="reports/AGX_Orin_YOLO26_Full_FPS_Report.html">AGX Orin FPS Raporu</a></strong> · ⬇️ <strong><a href="https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases/tag/v2.0.0">v2.0.0 İndir (Releases)</a></strong></p>
+</div>
+<p><img alt="YOLO26 Deployment Studio V2 Ana Arayüz" src="screenshots/v2/ui_studio_overview.png" /></p>
+<hr />
+<p>Bir yapay zekâ modelini Python ortamında eğitmek işin ilk yarısıdır; asıl mühendislik mücadelesi o modeli gerçek zamanlı çalışan, kararlı ve düşük gecikmeli bir <strong>C++/CUDA</strong> uygulamasına dönüştürüp gömülü bir GPU üzerinde (örneğin <strong>NVIDIA Jetson AGX Orin</strong> veya <strong>NVIDIA DRIVE</strong>) sahaya indirmektir.</p>
+<p>Bu süreci <strong>MATLAB, Simulink ve GPU Coder</strong> ekosistemi içinde tek bir araçta toplamak için geliştirdiğim <strong>YOLO26 Deployment Studio</strong>’nun <strong>v2.0.0</strong> sürümünü açık olarak paylaştım.</p>
+<p>v1.0 sürümünde yalnızca COCO nesne tespiti sunan bu çalışma, v2.0 ile birlikte çift görevli (<em>Dual-Task</em>) bir platforma dönüştü: hem <strong>Nesne Tespiti (Object Detection)</strong> hem de eğik ve Türkçe karakter destekli <strong>İki Aşamalı Sahne Metni Okuma (Scene Text OCR)</strong> artık aynı arayüzden tek akışla Windows PC, NVIDIA Jetson ve NVIDIA DRIVE hedeflerine derlenebiliyor.</p>
+<hr />
+<h2 id="1-neden-böyle-bir-araç-geliştirdim">1. Neden Böyle Bir Araç Geliştirdim?</h2>
+<p>Modelden gömülü donanıma giden yolda ekiplerin en çok vakit kaybettiği noktalar genellikle aynıdır:</p>
+<ul>
+<li><strong>Dışa aktarma sürtünmesi:</strong> PyTorch modellerinin GPU Coder uyumlu ONNX veya ExportedProgram (<code>.pt2</code>) biçimine sorunsuz dönüştürülmesi</li>
+<li><strong>Uyumluluk karmaşası:</strong> <code>TensorRT / cuDNN</code>, <code>FP32 / FP16</code> ve <code>C++ / C</code> kurallarının tek tek eşleştirilmesi</li>
+<li><strong>Çapraz derleme:</strong> NVIDIA Jetson’a SSH üzerinden uzaktan derleme ve bağımlılık yönetimi</li>
+<li><strong>Simulink kurulumu:</strong> V4L2 kamera yakalama, ön işleme, çıkarım, görselleştirme ve SDL ekran bloğunu içeren modellerin sıfırdan oluşturulması</li>
+<li><strong>Gerçek ölçüm eksikliği:</strong> Tahmini rakamlar yerine gerçek donanım üzerinde güvenilir FPS ve gecikme ölçümü yapılması</li>
+</ul>
+<blockquote class="alert-note"><span class="alert-title">NOTE</span><p><strong>YOLO26 Deployment Studio V2</strong>, bu zincirin tamamını yönlendirmeli ve doğrulanmış adımlarla tek bir MATLAB uygulaması (Add-On) içine topluyor.</p>
+</blockquote>
+<hr />
+<h2 id="2-v20-ile-gelen-başlıca-yenilikler">2. v2.0 ile Gelen Başlıca Yenilikler</h2>
+<h3 id="çift-görev-seçici-object-detection-scene-text-ocr">Çift Görev Seçici (Object Detection + Scene Text OCR)</h3>
+<p>Sol paneldeki yeni <strong>TASK</strong> seçici sayesinde tek tıkla iki farklı bilgisayarlı görü görevi arasında geçiş yapılabiliyor:</p>
+<ul>
+<li><strong>Object Detection:</strong> <code>YOLO26n / s / m / l / x</code> (COCO 80 sınıf, <code>640×640</code> giriş)</li>
+<li><strong>Scene Text OCR:</strong> <code>YOLO26n / s / m / l / x-Text OBB</code> (<code>640×640</code>, <code>960×960</code>, <code>1280×1280</code> ve <code>1920×1920</code> çözünürlük seçenekleriyle)</li>
+</ul>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/v2/ui_realtime_objdet.png" width="100%" alt="Gerçek Zamanlı Object Detection Sekmesi">
+      <br>
+      <sub><b>Şekil 1:</b> Object Detection sekmesi — <code>YOLO26n</code> ONNX ile <code>street1.jpg</code> üzerinde 12 gerçek tespit (80,5 ms native).</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/v2/ui_realtime_ocr.png" width="100%" alt="Gerçek Zamanlı 2 Aşamalı Text OCR Sekmesi">
+      <br>
+      <sub><b>Şekil 2:</b> 2 Aşamalı Scene Text OCR sekmesi — <code>YOLO26n-Text</code> OBB + <code>PP-OCRv5</code> ile 12 kelimenin canlı metin dökümü.</sub>
+    </td>
+  </tr>
+</table>
+
+<h3 id="iki-aşamalı-sahne-metni-ocr-mimarisi-eğik-metin-türkçe-destek">İki Aşamalı Sahne Metni OCR Mimarisi (Eğik Metin + Türkçe Destek)</h3>
+<p>V2’nin en kapsamlı yeniliği olan sahne metni okuma hattı iki aşamadan oluşuyor:</p>
+<ol>
+<li><strong>Aşama 1 — Tespit (<code>YOLO26-Text OBB</code>):</strong> Sahnedeki yatay veya açılı/eğik metinleri döndürülmüş sınırlayıcı kutularla (<em>Oriented Bounding Box</em>) tespit ediyor.</li>
+<li><strong>Aşama 2 — Tanıma (<code>PP-OCRv5</code>):</strong> Tespit edilen her kelime kırpılıp düzeltiliyor ve 3 parçalı PP-OCRv5 tanıyıcı (<code>CNN</code> + özel CUDA <strong>SVTR</strong> kodlayıcı + <code>CTC</code> başlığı) ile okunuyor. <strong>838 karakterlik Latin sözlüğü</strong> sayesinde <em>ğ, ü, ş, ı, ö, ç, İ</em> dahil tüm Türkçe karakterler yerel olarak tanınıyor ve düşük güvende otomatik 180° yön düzeltmesi uygulanıyor.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>OCR Modu</th>
+<th>Aşama 1 (Tespit)</th>
+<th>Aşama 2 (Tanıma)</th>
+<th>Önerilen Kullanım</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ONNX Full OCR</strong> <em>(varsayılan)</em></td>
+<td><code>YOLO26-Text</code> OBB (<code>dlnetwork</code>, 9 ham stride haritası)</td>
+<td>3 parçalı <code>PP-OCRv5</code> + özel CUDA SVTR (<code>[48, 320, 3, 8]</code>)</td>
+<td>PC ve AGX Orin’de en yüksek hız ve tam metin okuma</td>
+</tr>
+<tr>
+<td><strong>ONNX Det Only</strong></td>
+<td><code>YOLO26-Text</code> OBB (<code>dlnetwork</code>)</td>
+<td>—</td>
+<td>En yüksek FPS metin yeri tespiti (AGX Orin’de <code>54,56 FPS</code>)</td>
+</tr>
+<tr>
+<td><strong>PT2 Full OCR</strong></td>
+<td><code>YOLO26-Text</code> (<code>ExportedProgram</code>)</td>
+<td><code>PP-OCRv5</code> (<code>ExportedProgram</code>)</td>
+<td>PyTorch EXIR karşılaştırma / araştırma</td>
+</tr>
+<tr>
+<td><strong>PT2 Det Only</strong></td>
+<td><code>YOLO26-Text</code> (<code>ExportedProgram</code>)</td>
+<td>—</td>
+<td>PyTorch EXIR salt tespit testi</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Eğik OBB ve Yerel Türkçe Karakterler OCR Demosu" src="screenshots/v2/demo_ocr_turkish_and_obb.png" /></p>
+<p><em>Şekil 3: Gerçek iki aşamalı OCR çıktıları — solda çok yönlü eğik metin kutuları (OBB), sağda yerel Türkçe diakritikler (<code>İSTANBUL TÜRKİYE</code>, <code>FİGES MÜHENDİSLİK</code>, <code>ÖLÇÜM ÇÖZÜMÜ</code>, <code>ŞEHİR GÜVENLİĞİ</code>, <code>ğüşıöç</code>).</em></p>
+<hr />
+<h2 id="3-tek-tıkla-jetson-drive-simulink-boru-hatları-ve-yolo26ocr-api">3. Tek Tıkla Jetson &amp; DRIVE Simulink Boru Hatları ve <code>YOLO26OCR</code> API</h2>
+<p><strong>Generate Jetson Simulink</strong> düğmesi aktif göreve uygun Embedded Coder + GPU Coder Simulink modelini (<code>YOLO26_Jetson_Auto</code>, <code>YOLO26_OCR_Jetson_Auto</code> veya <code>YOLO26_TextDet_Jetson_Auto</code>) otomatik oluşturuyor. Üretilen modellerde V4L2 kamera yakalama, letterbox ön işleme, TensorRT/cuDNN çıkarım, sonuç çizimi, SDL ekran bloğu ve <strong><code>CLOCK_MONOTONIC</code></strong> tabanlı terminal FPS telemetrisi hazır geliyor.</p>
+<p>Aynı iletişim penceresinden <strong>Generic (Orin, Nano, TX2)</strong>, <strong>Xavier</strong> veya <strong>NVIDIA DRIVE</strong> donanım ailesi seçilebiliyor.</p>
+<p><img alt="Otomatik Üretilen NVIDIA Jetson Simulink Boru Hatları" src="screenshots/v2/simulink_jetson_pipelines.png" /></p>
+<p><em>Şekil 4: Tek tıkla üretilen Embedded Coder + GPU Coder Simulink modelleri — üstte Nesne Tespiti (<code>YOLO26_Jetson_Auto</code>), altta İki Aşamalı OCR (<code>YOLO26_OCR_Jetson_Auto</code>).</em></p>
+<h3 id="arayüz-dışında-kullanım-yolo26ocr-matlab-api">Arayüz Dışında Kullanım: <code>YOLO26OCR</code> MATLAB API</h3>
+<p>Uygulamayı kuran kullanıcılar OCR motorunu kendi MATLAB betiklerinden yalnızca 4 satırla çağırabilir:</p>
+<pre><code class="language-matlab">ocr = YOLO26OCR(Backend=&quot;auto&quot;, DetectorInputSize=640);
+res = ocr.recognize(imread(&quot;ornek_gorsel.png&quot;));
+disp(res.FullText);
+ocr.visualize(imread(&quot;ornek_gorsel.png&quot;), res);
+</code></pre>
+<hr />
+<h2 id="4-nvidia-jetson-agx-orin-canlı-performans-sonuçları-131132-test">4. NVIDIA Jetson AGX Orin Canlı Performans Sonuçları (131/132 Test)</h2>
+<p>Teorik tahminler yerine tüm model boyutlarını (<code>n, s, m, l, x</code>), tüm çözünürlükleri (<code>640, 960, 1280, 1920</code>), her iki formatı (<code>ONNX</code> ve PyTorch <code>.pt2</code>) ve kütüphaneleri (<code>TensorRT FP16/FP32</code>, <code>cuDNN FP32</code>) doğrudan <strong>NVIDIA Jetson AGX Orin Developer Kit</strong> üzerinde test ettim.</p>
+<blockquote class="alert-important"><span class="alert-title">IMPORTANT</span><p><strong>Test ortamı:</strong> AGX Orin (<code>MAXN</code>, SM <code>8.7</code>, CUDA <code>11.4</code>, cuDNN <code>8.6</code>, TensorRT <code>8.5</code>, OpenCV <code>4.5.4</code>), MATLAB <strong>R2026a Update 4</strong>, canlı <code>/dev/video0</code> USB kamera (<code>640×480 @ 30 FPS</code>), <code>SDL_VIDEODRIVER=dummy</code>, ilk ısınma karesi hariç <code>CLOCK_MONOTONIC</code> kararlı medyan ölçümleri.
+<strong>Sonuç:</strong> <strong><code>131 / 132</code> (%99,2)</strong> başarı; tüm ONNX kombinasyonlarında <strong><code>87 / 87</code> (%100)</strong> başarı.</p>
+</blockquote>
+<p><img alt="NVIDIA Jetson AGX Orin Simulink Compute FPS Benchmarkları" src="screenshots/v2/benchmark_agx_orin_fps.png" /></p>
+<p><em>Şekil 5: NVIDIA Jetson AGX Orin üzerinde ölçülen gerçek Simulink Compute FPS sonuçları — solda Object Detection (<code>640×640</code>), sağda Tam 2 Aşamalı OCR (<code>640 → 1920</code>).</em></p>
+<h3 id="en-iyi-agx-orin-compute-fps-değerleri">En İyi AGX Orin Compute FPS Değerleri</h3>
+<table>
+<thead>
+<tr>
+<th>Görev</th>
+<th>En İyi <strong>ONNX</strong> Yapılandırması</th>
+<th>En İyi <strong>PT2</strong> Yapılandırması</th>
+<th style="text-align: right;">ONNX / PT2 Hız Farkı</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Object Detection (<code>640</code>)</strong></td>
+<td><strong><code>33,90 FPS</code></strong> (<code>29,50 ms</code>) — <code>YOLO26n</code> TRT FP32 <em>(cuDNN: <code>31,10 FPS</code>, ilk açılış <code>3,7 s</code>)</em></td>
+<td><strong><code>7,78 FPS</code></strong> (<code>128,50 ms</code>) — <code>YOLO26n</code> TRT FP16</td>
+<td style="text-align: right;"><strong><code>3,56× – 10,23×</code></strong></td>
+</tr>
+<tr>
+<td><strong>Tam 2 Aşamalı OCR (<code>640</code>)</strong></td>
+<td><strong><code>24,82 FPS</code></strong> (<code>40,29 ms</code>; canlı akış <code>18,94 FPS</code>) — <code>YOLO26n-Text</code> TRT FP16</td>
+<td><strong><code>7,10 FPS</code></strong> (<code>140,86 ms</code>; canlı <code>6,59 FPS</code>) — <code>YOLO26n-Text</code> TRT FP16</td>
+<td style="text-align: right;"><strong><code>3,41× – 7,25×</code></strong></td>
+</tr>
+<tr>
+<td><strong>Salt Metin Tespiti (<code>640</code>)</strong></td>
+<td><strong><code>54,56 FPS</code></strong> (<code>18,33 ms</code>; cuDNN canlı <code>29,99 FPS</code>, init <code>7,7 s</code>) — <code>YOLO26n-Text</code> TRT FP16</td>
+<td><strong><code>10,68 FPS</code></strong> (<code>93,66 ms</code>) — <code>YOLO26n-Text</code> cuDNN FP32</td>
+<td style="text-align: right;"><strong><code>5,11× – 6,56×</code></strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="tam-ocr-çözünürlük-ölçeklemesi-640-960-1280-1920-compute-fps">Tam OCR Çözünürlük Ölçeklemesi (<code>640 / 960 / 1280 / 1920</code> Compute FPS)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;"><code>ONNX TRT FP16</code></th>
+<th style="text-align: right;"><code>ONNX TRT FP32</code></th>
+<th style="text-align: right;"><code>ONNX cuDNN FP32</code></th>
+<th style="text-align: right;"><code>PT2 cuDNN FP32</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>YOLO26n-Text</code></strong></td>
+<td style="text-align: right;"><strong>24,82</strong> / 20,14 / 14,52 / <strong>8,80</strong></td>
+<td style="text-align: right;">24,62 / <strong>20,42</strong> / <strong>14,84</strong> / 8,45</td>
+<td style="text-align: right;">19,62 / 17,44 / 13,10 / 7,50</td>
+<td style="text-align: right;">5,60 / 4,37 / 3,20 / 1,56</td>
+</tr>
+<tr>
+<td><strong><code>YOLO26s-Text</code></strong></td>
+<td style="text-align: right;">23,42 / <strong>17,19</strong> / <strong>11,63</strong> / <strong>6,45</strong></td>
+<td style="text-align: right;"><strong>23,55</strong> / 16,24 / 11,27 / 5,99</td>
+<td style="text-align: right;">20,66 / 14,67 / 10,32 / 5,39</td>
+<td style="text-align: right;">4,20 / 2,88 / 1,89 / 1,20</td>
+</tr>
+<tr>
+<td><strong><code>YOLO26m-Text</code></strong></td>
+<td style="text-align: right;"><strong>19,34</strong> / <strong>12,14</strong> / <strong>7,95</strong> / <strong>4,09</strong></td>
+<td style="text-align: right;">18,43 / 11,28 / 7,20 / 3,72</td>
+<td style="text-align: right;">15,65 / 9,86 / 6,36 / 2,96</td>
+<td style="text-align: right;">2,73 / 1,59 / 0,99 / 0,66</td>
+</tr>
+<tr>
+<td><strong><code>YOLO26l-Text</code></strong></td>
+<td style="text-align: right;"><strong>17,24</strong> / <strong>10,55</strong> / <strong>6,94</strong> / <strong>3,48</strong></td>
+<td style="text-align: right;">16,12 / 9,76 / 6,09 / 3,13</td>
+<td style="text-align: right;">14,18 / 8,57 / 5,47 / 2,57</td>
+<td style="text-align: right;">2,41 / 1,39 / 0,87 / 0,43</td>
+</tr>
+<tr>
+<td><strong><code>YOLO26x-Text</code></strong></td>
+<td style="text-align: right;"><strong>13,77</strong> / <strong>7,57</strong> / <strong>4,89</strong> / <strong>2,50</strong></td>
+<td style="text-align: right;">11,96 / 6,63 / 4,18 / 2,07</td>
+<td style="text-align: right;">10,31 / 5,65 / 3,40 / 1,59</td>
+<td style="text-align: right;">1,47 / 0,85 / 0,52 / 0,29</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pratik-mühendislik-çıkarımları">Pratik Mühendislik Çıkarımları</h3>
+<ul>
+<li><strong>Maksimum kararlı FPS için:</strong> <code>ONNX + TensorRT (FP16/FP32)</code> açık ara önde.</li>
+<li><strong>Hızlı prototipleme için:</strong> <code>3–8</code> saniyede anında açılan <code>ONNX + cuDNN FP32</code>, TensorRT’ye çok yakın hızları uzun engine-build beklemesi olmadan sunuyor.</li>
+<li><strong>Küçük ve yoğun metinlerde:</strong> <code>1280×1280</code> veya <code>1920×1920</code> ONNX TRT FP16 ile AGX Orin’de hâlâ <strong><code>8,8 – 14,5 FPS</code></strong> bandında tam 2 aşamalı OCR alınabiliyor.</li>
+<li><strong>Şeffaf kısıt notu:</strong> Matristeki tek istisna, MATLAB R2026a’nın PT2 tarafındaki <em><code>YOLO26x-Text @ 1920 Det Only</code></em> hücresinde karşılaşılan <code>~11,6M</code> satırlık <code>.cu</code> kod üretim sınırıdır; ONNX kullanıldığında bu sınır yoktur.</li>
+</ul>
+<hr />
+<h2 id="5-paketleme-kaynak-koruma-ve-tek-tıkla-kurulum">5. Paketleme, Kaynak Koruma ve Tek Tıkla Kurulum</h2>
+<p>v1.0 sürümünde <code>~382 MB</code> olan kurulum paketi, V2’de akıllı başlangıç paketi yapısıyla <strong><code>96,5 MB</code></strong>’a indirildi:</p>
+<ul>
+<li><strong>14 Nano başlangıç modeli dahil:</strong> Çevrimdışı anında deneme için <code>YOLO26n</code> ObjDet + <code>YOLO26n-Text</code> (<code>640/960/1280/1920</code> ONNX + <code>640</code> PT2) + <code>PP-OCRv5</code> hazır geliyor. Daha büyük <code>s / m / l / x</code> modelleri ilk seçimde otomatik indirilip dönüştürülüyor.</li>
+<li><strong>Kaynak koruma (P-code):</strong> Çekirdek arayüz, iş akışı ve orkestrasyon dosyaları (<strong>17 modül</strong>) MATLAB P-code (<code>.p</code>) ile korunmuştur. Yalnızca GPU Coder / Simulink’in teknik olarak zorunlu kıldığı 13 codegen çekirdeği, zamanlama başlığı (<code>yolo26_clock.h</code>) ve 6 Python dönüşüm betiği okunabilir bırakılmıştır.</li>
+<li><strong>Boşluklu Add-On yolu koruması:</strong> <code>MATLAB Add-Ons</code> altındaki boşluklu yollar ve Windows <code>cmd.exe</code> tırnak sorunları otomatik çözüldü; derlemeler güvenli ve boşluksuz bir dizinde (<code>tempdir\YOLO26_Studio_V2_Work</code>) yürütülüyor.</li>
+<li><strong>Tek tıkla ortam kurulumu:</strong> <code>install_requirements.m</code> betiği MATLAB sürümü, toolboxlar, MSVC, TensorRT, Python <code>3.9–3.13</code> paketleri ve <code>.mlappinstall</code> kurulumunu 7 adımda otomatik yönetiyor (boşluklu ve noktalı dosya adlarını destekler).</li>
+</ul>
+<blockquote class="alert-tip"><span class="alert-title">TIP</span><p><strong>v1.0’dan Geçiş Notu:</strong> Daha önce v1.0 sürümünü kurduysanız, yol (path) çakışmasını önlemek için V2’yi kurmadan önce MATLAB <strong>Add-On Manager</strong>’dan eski v1.0 eklentilerini kaldırmanız önerilir.</p>
+</blockquote>
+<hr />
+<h2 id="6-indirme-dokümantasyon-ve-kaynaklar">6. İndirme, Dokümantasyon ve Kaynaklar</h2>
+<ul>
+<li><strong>GitHub Deposu (EN &amp; TR Dokümantasyon + Raporlar):</strong> <a href="https://github.com/dogukankilinc/YOLO26-MATLAB-Studio">dogukankilinc/YOLO26-MATLAB-Studio</a></li>
+<li><strong>Doğrudan v2.0.0 Kurulum Paketi (<code>.mlappinstall</code> — <code>96,5 MB</code>):</strong> <a href="https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases/tag/v2.0.0">releases/tag/v2.0.0</a></li>
+<li><strong>Türkçe Ana Sayfa:</strong> <a href="../README_TR.html">README_TR.md</a> · <strong>English Home:</strong> <a href="../README.html">README.md</a></li>
+<li><strong>Türkçe Kullanım Kılavuzu:</strong> <a href="KULLANIM_KILAVUZU.html">KULLANIM_KILAVUZU.md</a> · <strong>English Manual:</strong> <a href="USER_MANUAL.html">USER_MANUAL.md</a></li>
+<li><strong>Tam AGX Orin FPS Raporu:</strong> <a href="reports/AGX_Orin_YOLO26_Full_FPS_Report.html">AGX_Orin_YOLO26_Full_FPS_Report.md</a> · <a href="reports/AGX_Orin_YOLO26_Full_FPS_Report.html">Etkileşimli HTML Rapor</a></li>
+<li><strong>İngilizce Makale:</strong> <a href="ARTICLE_EN.html">ARTICLE_EN.md</a></li>
+</ul>
+<p>Geri bildirimlerinizi, farklı Jetson kartlarındaki test deneyimlerinizi veya yeni özellik önerilerinizi paylaşabilirsiniz.</p>
+<hr />
+<div align="center">
+<p><strong>Doğukan M. KILINÇ</strong> — <a href="https://www.linkedin.com/in/dgkilinc/">LinkedIn</a></p>
+<p><em>#MATLAB #Simulink #GPUCoder #YOLO26 #NVIDIAJetson #AGXOrin #TensorRT #cuDNN #ComputerVision #OCR #SceneTextRecognition #EdgeAI #EmbeddedAI #DeepLearning #AIoT</em></p>
+</div>
+</main>
+</body>
+</html>

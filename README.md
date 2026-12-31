@@ -1,5 +1,9 @@
 <div align="center">
 
+🌐 **Language / Dil:** **🇬🇧 English** | [🇹🇷 Türkçe (README_TR.md)](README_TR.md) · [📝 Türkçe Detaylı Makale](docs/MAKALE_TR.md)
+
+<br>
+
 <img src="docs/app_icon.png" width="136" height="136" alt="YOLO26 Deployment Studio V2 Logo">
 
 # YOLO26 Deployment Studio V2
@@ -13,7 +17,7 @@
 ![Version](https://img.shields.io/badge/Version-v2.0.0-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
-🇹🇷 **[Türkçe (README_TR.md)](README_TR.md)** · 📖 **[User Manual (EN)](docs/USER_MANUAL.md)** · 📖 **[Kullanım Kılavuzu (TR)](docs/KULLANIM_KILAVUZU.md)** · 📊 **[AGX Orin FPS Report](docs/reports/AGX_Orin_YOLO26_Full_FPS_Report.md)** · ⬇️ **[Download V2 (Releases)](https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases)**
+📝 **[Article (EN)](docs/ARTICLE_EN.md)** · 📝 **[Makale (TR)](docs/MAKALE_TR.md)** · 📖 **[User Manual (EN)](docs/USER_MANUAL.md)** · 📖 **[Kullanım Kılavuzu (TR)](docs/KULLANIM_KILAVUZU.md)** · 📊 **[AGX Orin FPS Report](docs/reports/AGX_Orin_YOLO26_Full_FPS_Report.md)** · ⬇️ **[Download V2 (Releases)](https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases)**
 
 </div>
 
@@ -126,6 +130,8 @@ A guided MATLAB app that takes **Ultralytics YOLO26** Object Detection and **Sce
 |---|---|
 | `README.md` | English overview, visual tour, benchmarks, and quick start (this page). |
 | `README_TR.md` | Turkish overview, visual tour, benchmarks, and quick start. |
+| `docs/ARTICLE_EN.md` | Illustrated V2 technical article (English). |
+| `docs/MAKALE_TR.md` | Illustrated V2 technical article (Turkish). |
 | `install_requirements.m` | One-click environment setup and V2 app installer (auto-detects `.mlappinstall` with spaces or dots). |
 | `docs/USER_MANUAL.md` | Complete illustrated user manual (English, Parts I–VIII incl. V2 OCR & benchmarks). |
 | `docs/KULLANIM_KILAVUZU.md` | Complete illustrated user manual (Turkish, Bölüm I–VIII incl. V2 OCR & benchmarks). |
