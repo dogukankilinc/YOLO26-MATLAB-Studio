@@ -256,7 +256,7 @@ table td[width="50%"] { width: 50%; }
 </tr>
 </tbody>
 </table>
-<h3 id="full-ocr-resolution-scaling-640-960-1280-1920-compute-fps">Full OCR Resolution Scaling (<code>640 / 960 / 1280 / 1920</code> Compute FPS)</h3>
+<h3 id="full-ocr-resolution-scaling-640--960--1280--1920-compute-fps">Full OCR Resolution Scaling (<code>640 / 960 / 1280 / 1920</code> Compute FPS)</h3>
 <table>
 <thead>
 <tr>
@@ -421,8 +421,12 @@ table td[width="50%"] { width: 50%; }
 <td>ONNX workflow (Object Detection &amp; Text OCR)</td>
 </tr>
 <tr>
-<td>Deep Learning Toolbox Converter for PyTorch Model Format, MATLAB Coder Support Package for PyTorch and LiteRT Models</td>
-<td>PT2 workflow</td>
+<td>MATLAB Coder Support Package for PyTorch and LiteRT Models <em>(+ run <code>coder.torchSetup</code> once)</em></td>
+<td>PT2 workflow <em>(Torch-MLIR runtime required for <code>loadPyTorchExportedProgram</code>; <code>Converter for PyTorch Model Format</code> is optional/legacy)</em></td>
+</tr>
+<tr>
+<td>MATLAB Coder Interface for Deep Learning</td>
+<td>Recommended (host Simulink ONNX S-function compilation)</td>
 </tr>
 <tr>
 <td>MATLAB Support Package for USB Webcams</td>
@@ -438,7 +442,7 @@ table td[width="50%"] { width: 50%; }
 </tr>
 </tbody>
 </table>
-<h3 id="nvidia-jetson-drive-board-only-for-embedded-targets">NVIDIA Jetson / DRIVE board <em>(only for embedded targets)</em></h3>
+<h3 id="nvidia-jetson--drive-board-only-for-embedded-targets">NVIDIA Jetson / DRIVE board <em>(only for embedded targets)</em></h3>
 <table>
 <thead>
 <tr>
@@ -457,11 +461,11 @@ table td[width="50%"] { width: 50%; }
 </tr>
 <tr>
 <td>Simulink model</td>
-<td>SDL 1.2 (<code>libsdl1.2-dev</code>) for the display block, USB/CSI camera on <code>/dev/video0</code></td>
+<td><code>sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils</code>, USB/CSI camera on <code>/dev/video0</code> <em>(set <code>SDL_VIDEODRIVER=dummy</code> when running headless over SSH without an active X11 desktop)</em></td>
 </tr>
 <tr>
 <td>Environment</td>
-<td>CUDA on <code>PATH</code> / <code>LD_LIBRARY_PATH</code> of the SSH user (e.g. <code>~/.bashrc</code>)</td>
+<td>CUDA on <code>PATH</code> / <code>LD_LIBRARY_PATH</code> for <strong>non-interactive</strong> SSH shells (place exports above the interactive guard in <code>~/.bashrc</code>, or in <code>~/.profile</code> / <code>/etc/environment</code>)</td>
 </tr>
 <tr>
 <td>Network</td>
@@ -572,7 +576,7 @@ ocr.visualize(imread(&quot;sample_image.png&quot;), res);
 <li>TensorRT engines are bound to the GPU architecture they are compiled on; first-run engine warmup takes longer than subsequent launches (use <code>cuDNN FP32</code> for instant startup during prototyping).</li>
 <li><em>Start Build</em> cross-compiles for NVIDIA Jetson (Orin SM <code>8.7</code>); NVIDIA DRIVE is targeted through the generated Simulink model.</li>
 </ul>
-<h2 id="license-disclaimers">License &amp; Disclaimers</h2>
+<h2 id="license--disclaimers">License &amp; Disclaimers</h2>
 <p>This project documentation and setup utility are licensed under the <a href="LICENSE">MIT License</a>.<br />
 MATLAB® and Simulink® are registered trademarks of The MathWorks, Inc. YOLO is a trademark of Ultralytics Inc. NVIDIA®, CUDA®, TensorRT™, and Jetson™ are trademarks of NVIDIA Corporation. This is an independent community development tool.</p>
 <hr />

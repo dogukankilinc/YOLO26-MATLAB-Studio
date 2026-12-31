@@ -56,11 +56,11 @@ function install_requirements(mode)
         'VP',                   'Computer Vision Toolbox',                                                   'Required'
         'IP',                   'Image Processing Toolbox',                                                  'Required'
         'ONNXCONVERTER',        'Deep Learning Toolbox Converter for ONNX Model Format',                     'Required'
-        'PYTORCHCONVERTER',     'Deep Learning Toolbox Converter for PyTorch Model Format',                  'Required'
         'MC_PYTORCH_LITERT',    'MATLAB Coder Support Package for PyTorch and LiteRT Models',                'Required'
         'GPU_DEEPLEARNING_LIB', 'GPU Coder Interface for Deep Learning',                                     'Required'
         'USBWEBCAM',            'MATLAB Support Package for USB Webcams',                                    'Required'
         'ML_DEEPLEARNING_LIB',  'MATLAB Coder Interface for Deep Learning',                                  'Recommended'
+        'PYTORCHCONVERTER',     'Deep Learning Toolbox Converter for PyTorch Model Format',                  'Optional (Legacy PyTorch)'
         'SL',                   'Simulink',                                                                  'Optional (Simulink)'
         'RT',                   'Simulink Coder',                                                            'Optional (Simulink)'
         'EC',                   'Embedded Coder',                                                            'Optional (Jetson)'
@@ -69,7 +69,11 @@ function install_requirements(mode)
 
     try
         inst = matlab.addons.installedAddons;
-        instIds = string(inst.Identifier);
+        if ismember('Enabled', inst.Properties.VariableNames)
+            instIds = string(inst.Identifier(logical(inst.Enabled)));
+        else
+            instIds = string(inst.Identifier);
+        end
     catch
         instIds = strings(0, 1);
     end
@@ -83,11 +87,13 @@ function install_requirements(mode)
         else
             if startsWith(level, 'Optional')
                 tag = "OPTIONAL";
+            elseif strcmp(level, 'Recommended')
+                tag = "RECOMMENDED";
             else
                 tag = "MISSING";
                 toOpen{end+1} = id; %#ok<AGROW>
             end
-            fprintf('  [%-8s] %s  (%s)  <a href="matlab:matlab.internal.addons.showAddon(''%s'')">Install</a>\n', ...
+            fprintf('  [%-11s] %s  (%s)  <a href="matlab:matlab.internal.addons.showAddon(''%s'')">Install</a>\n', ...
                 tag, name, level, id);
             summary(end+1, :) = [string(name), tag, string(level)]; %#ok<AGROW>
         end
@@ -103,6 +109,34 @@ function install_requirements(mode)
                 matlab.internal.addons.showAddon(toOpen{1});
             catch
                 fprintf('  Could not open Add-On Explorer automatically. Use HOME > Add-Ons > Get Add-Ons.\n');
+            end
+        end
+    end
+
+    % Verify Torch-MLIR runtime setup for PT2 ExportedProgram (coder.torchSetup)
+    if any(instIds == "MC_PYTORCH_LITERT") && ~isempty(which('coder.torchSetup'))
+        try
+            torchOk = coder.internal.mlir.areTorchMlirInstrsetsInstalled();
+        catch
+            torchOk = false;
+        end
+        if torchOk
+            fprintf('  [OK]      PyTorch PT2 runtime (coder.torchSetup)\n');
+            summary(end+1, :) = ["PyTorch PT2 runtime (coder.torchSetup)", "OK", "Torch-MLIR installed"];
+        else
+            fprintf('  [MISSING] PyTorch ExportedProgram runtime not initialized. Run: coder.torchSetup\n');
+            if checkOnly
+                summary(end+1, :) = ["PyTorch PT2 runtime (coder.torchSetup)", "MISSING", "Run: coder.torchSetup"];
+            else
+                fprintf('  Running coder.torchSetup to install Torch-MLIR runtime...\n');
+                try
+                    coder.torchSetup;
+                    fprintf('  [OK]      PyTorch PT2 runtime installed.\n');
+                    summary(end+1, :) = ["PyTorch PT2 runtime (coder.torchSetup)", "OK", "Installed now"];
+                catch exTorch
+                    fprintf('  [ERROR]   coder.torchSetup failed: %s\n', exTorch.message);
+                    summary(end+1, :) = ["PyTorch PT2 runtime (coder.torchSetup)", "ERROR", exTorch.message];
+                end
             end
         end
     end
@@ -177,7 +211,9 @@ function install_requirements(mode)
         cc_ = str2double(g.ComputeCapability);
         fprintf('  [OK]      %s  (Compute Capability %s, CUDA toolkit %.1f)\n', g.Name, g.ComputeCapability, g.ToolkitVersion);
         summary(end+1, :) = ["NVIDIA GPU", "OK", string(g.Name) + " (CC " + string(g.ComputeCapability) + ")"];
-        if cc_ < 7.0
+        if cc_ < 6.0
+            fprintf('  [WARNING] Compute Capability < 6.0: GPU Coder requires CC >= 6.0.\n');
+        elseif cc_ < 7.0
             fprintf('  [WARNING] No Tensor Cores (CC < 7.0): FP16 will not be faster than FP32.\n');
         end
 
@@ -203,8 +239,13 @@ function install_requirements(mode)
                         end
                     end
                 end
+            else
+                fprintf('  [SKIPPED] GPU Coder not installed; TensorRT check skipped.\n');
+                summary(end+1, :) = ["TensorRT library", "SKIPPED", "GPU Coder not installed"];
             end
-        catch
+        catch exTrtChk
+            fprintf('  [WARNING] TensorRT check failed: %s\n', exTrtChk.message);
+            summary(end+1, :) = ["TensorRT library", "ERROR", exTrtChk.message];
         end
     catch ex
         fprintf('  [MISSING] No supported NVIDIA GPU / driver found: %s\n', ex.message);
@@ -253,14 +294,20 @@ function install_requirements(mode)
         parts = split(strtrim(string(vout)));
         if numel(parts) >= 3 && parts(1) == "3"
             pyMinor = str2double(parts(2));
-            pyOK = pyMinor >= 9;
+            pyOK = (pyMinor >= 9) && (pyMinor <= 13);
             if pyOK
                 fprintf('  [OK]      Python %s  (%s)\n', parts(3), pyExe);
                 summary(end+1, :) = ["Python", "OK", parts(3) + " - " + pyExe];
-            else
+            elseif pyMinor < 9
                 fprintf('  [MISSING] Python %s is too old. Python 3.9 - 3.13 is required (3.11 recommended).\n', parts(3));
-                summary(end+1, :) = ["Python", "MISSING", "Python " + parts(3) + " is too old (need 3.9+)"];
+                summary(end+1, :) = ["Python", "MISSING", "Python " + parts(3) + " is too old (need 3.9 - 3.13)"];
+            else
+                fprintf('  [MISSING] Python %s is newer than supported range. Python 3.9 - 3.13 is required (3.11 recommended).\n', parts(3));
+                summary(end+1, :) = ["Python", "MISSING", "Python " + parts(3) + " is unsupported (need 3.9 - 3.13)"];
             end
+        else
+            fprintf('  [MISSING] Could not verify Python 3 version at %s. Python 3.9 - 3.13 is required.\n', pyExe);
+            summary(end+1, :) = ["Python", "MISSING", "Unrecognized Python at " + pyExe];
         end
     end
     if strlength(pyExe) == 0
@@ -269,28 +316,27 @@ function install_requirements(mode)
     end
 
     %% 6) Python packages ----------------------------------------------------
-    printSection("6/7  Python packages (torch, ultralytics, onnx, scipy, numpy)");
+    printSection("6/7  Python packages (torch, torchvision, ultralytics, onnx, scipy, numpy)");
     if pyOK
-        checkCmd = sprintf('"%s" -c "import torch, ultralytics, onnx, scipy, numpy; print(torch.__version__, ultralytics.__version__, onnx.__version__, scipy.__version__)"', pyExe);
+        pkgs = PIP_PINNED;
+        if pyMinor > 13
+            pkgs = PIP_LATEST;
+        end
+        checkCmd = sprintf('"%s" -c "import torch, torchvision, ultralytics, onnx, scipy, numpy; tv=tuple(int(x) for x in torch.__version__.split(''+'')[0].split(''.'')[:2]); uv=tuple(int(x) for x in ultralytics.__version__.split(''.'')[:2]); ov=tuple(int(x) for x in onnx.__version__.split(''.'')[:2]); assert tv>=(2,6) and uv>=(8,4) and (1,12)<=ov<(2,0), ''Version mismatch: torch='' + torch.__version__ + '', ultralytics='' + ultralytics.__version__ + '', onnx='' + onnx.__version__; print(torch.__version__, torchvision.__version__, ultralytics.__version__, onnx.__version__, scipy.__version__)"', pyExe);
         [st, out] = runCmd(checkCmd);
         if st ~= 0 && ~checkOnly
-            if pyMinor <= 13
-                pkgs = PIP_PINNED;
-            else
-                pkgs = PIP_LATEST;
-            end
             fprintf('  Installing: %s\n  This downloads several hundred MB and can take a few minutes...\n\n', pkgs);
             runCmdEcho(sprintf('"%s" -m pip install --disable-pip-version-check %s', pyExe, pkgs));
             [st, out] = runCmd(checkCmd);
         end
         if st == 0
             v = split(strtrim(string(out)));
-            v = v(end-3:end);
-            fprintf('\n  [OK]      torch %s | ultralytics %s | onnx %s | scipy %s\n', v(1), v(2), v(3), v(4));
-            summary(end+1, :) = ["Python packages", "OK", "torch " + v(1) + ", ultralytics " + v(2) + ", onnx " + v(3) + ", scipy " + v(4)];
+            v = v(end-4:end);
+            fprintf('\n  [OK]      torch %s | torchvision %s | ultralytics %s | onnx %s | scipy %s\n', v(1), v(2), v(3), v(4), v(5));
+            summary(end+1, :) = ["Python packages", "OK", "torch " + v(1) + ", torchvision " + v(2) + ", ultralytics " + v(3) + ", onnx " + v(4) + ", scipy " + v(5)];
         else
-            fprintf('  [MISSING] Packages are not installed. Manual command:\n            "%s" -m pip install %s\n', pyExe, PIP_PINNED);
-            summary(end+1, :) = ["Python packages", "MISSING", "pip install " + PIP_PINNED];
+            fprintf('  [MISSING] Packages missing or incompatible. Manual command:\n            "%s" -m pip install %s\n', pyExe, pkgs);
+            summary(end+1, :) = ["Python packages", "MISSING", "pip install " + pkgs];
         end
     else
         fprintf('  [SKIPPED] Python is not available.\n');
@@ -329,27 +375,32 @@ function install_requirements(mode)
     if appInstalled
         fprintf('  [OK]      YOLO26 Deployment Studio V2 is installed (APPS tab).\n');
         summary(end+1, :) = ["YOLO26 Deployment Studio V2", "OK", "Installed"];
-    elseif strlength(appPath) > 0 && isfile(appPath) && ~checkOnly
+    elseif strlength(appPath) > 0 && isfile(appPath)
         [~, foundBase, foundExt] = fileparts(char(appPath));
         foundName = string([foundBase foundExt]);
-        choice = questdlg('Install YOLO26 Deployment Studio V2 into the MATLAB APPS gallery now?', ...
-            'Install App V2', 'Install', 'Skip', 'Install');
-        if strcmp(choice, 'Install')
-            try
-                matlab.apputil.install(char(appPath));
-                fprintf('  [OK]      App installed from %s. Open it from the APPS tab.\n', foundName);
-                fprintf('            Tip: Uninstall older v1.0 YOLO26 apps via Add-On Manager to prevent path shadowing.\n');
-                summary(end+1, :) = ["YOLO26 Deployment Studio V2", "OK", "Installed now (" + foundName + ")"];
-            catch ex
-                fprintf('  [ERROR]   %s\n', ex.message);
-                summary(end+1, :) = ["YOLO26 Deployment Studio V2", "MISSING", "Double-click " + foundName];
-            end
+        if checkOnly
+            fprintf('  [READY]   V2 installer found next to this script (%s). Run install_requirements or double-click to install.\n', foundName);
+            summary(end+1, :) = ["YOLO26 Deployment Studio V2", "READY", foundName];
         else
-            summary(end+1, :) = ["YOLO26 Deployment Studio V2", "SKIPPED", "Double-click " + foundName];
+            choice = questdlg('Install YOLO26 Deployment Studio V2 into the MATLAB APPS gallery now?', ...
+                'Install App V2', 'Install', 'Skip', 'Install');
+            if strcmp(choice, 'Install')
+                try
+                    matlab.apputil.install(char(appPath));
+                    fprintf('  [OK]      App installed from %s. Open it from the APPS tab.\n', foundName);
+                    fprintf('            Tip: Uninstall older v1.0 YOLO26 apps via Add-On Manager to prevent path shadowing.\n');
+                    summary(end+1, :) = ["YOLO26 Deployment Studio V2", "OK", "Installed now (" + foundName + ")"];
+                catch ex
+                    fprintf('  [ERROR]   %s\n', ex.message);
+                    summary(end+1, :) = ["YOLO26 Deployment Studio V2", "ERROR", "Double-click " + foundName];
+                end
+            else
+                summary(end+1, :) = ["YOLO26 Deployment Studio V2", "SKIPPED", "Double-click " + foundName];
+            end
         end
     else
         fprintf('  [INFO]    V2 installer not found next to this script (%s).\n', APP_FILE);
-        fprintf('            Download it from GitHub Releases or run build_protected_package.\n');
+        fprintf('            Download YOLO26.Deployment.Studio.V2.mlappinstall from GitHub Releases and place it next to this script.\n');
         summary(end+1, :) = ["YOLO26 Deployment Studio V2", "NOT INSTALLED", APP_FILE];
     end
 
@@ -358,10 +409,10 @@ function install_requirements(mode)
     for k = 1:size(summary, 1)
         fprintf('  %-74s %-14s %s\n', summary(k, 1), summary(k, 2), summary(k, 3));
     end
-    blocking = summary(:, 2) == "MISSING" | summary(:, 2) == "RESTART";
+    blocking = summary(:, 2) == "MISSING" | summary(:, 2) == "RESTART" | summary(:, 2) == "ERROR";
     fprintf('\n');
     if any(blocking)
-        fprintf('  Some requirements still need attention (see MISSING / RESTART above).\n');
+        fprintf('  Some requirements still need attention (see MISSING / ERROR / RESTART above).\n');
         fprintf('  Finish the Add-On Explorer installs, restart MATLAB if requested, then run install_requirements again.\n');
     else
         fprintf('  All required components are ready. Launch YOLO26 Deployment Studio V2 from the APPS tab.\n');
@@ -371,19 +422,11 @@ end
 
 % ===========================================================================
 function [st, out] = runCmd(cmd)
-    cmdChar = char(cmd);
-    if ispc && startsWith(strtrim(cmdChar), '"')
-        cmdChar = ['"' cmdChar '"'];
-    end
-    [st, out] = system(cmdChar);
+    [st, out] = system(char(cmd));
 end
 
 function runCmdEcho(cmd)
-    cmdChar = char(cmd);
-    if ispc && startsWith(strtrim(cmdChar), '"')
-        cmdChar = ['"' cmdChar '"'];
-    end
-    system(cmdChar, '-echo');
+    system(char(cmd), '-echo');
 end
 
 function pyExe = findPython()

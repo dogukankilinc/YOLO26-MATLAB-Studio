@@ -71,7 +71,7 @@
 ## 1. Başlamadan önce
 
 1. [README (Türkçe)](../README_TR.md#gereksinimler)'deki gereksinimlerin kurulu olduğundan emin olun — en hızlı yol `install_requirements.m`'yi bir kez çalıştırmaktır.
-2. Uygulamayı başlatın: **APPS → YOLO26 Deployment Studio**.
+2. Uygulamayı başlatın: **APPS → YOLO26 Deployment Studio V2**.
 3. Sağ üstteki **⚙ System Scan** ① düğmesine tıklayın. MATLAB sürümünü, seçili C++ derleyicisini, GPU'yu ve compute capability değerini, dört temel toolbox'ı ve cuDNN / TensorRT kod üretim arayüzlerinin kullanılabilirliğini kontrol eder.
 
 ![System Scan](screenshots/09_system_scan.png)
@@ -126,11 +126,11 @@ Her **?** düğmesi sağdan kayan bir panel açar. **Detail Level** anahtarı sa
 
 **ONNX** düğmesinin yaptıkları:
 
-1. Dışa aktarılmış model zaten varsa (paket YOLO26n'i içerir) Python atlanır. Yoksa uygulama Python 3'ü bulur (MATLAB `pyenv` → `py` başlatıcısı → `PATH`'teki `python`), `torch`, `ultralytics`, `onnx` paketlerini kontrol eder (eksikse `pip install` önerir) ve `yolo26<boyut>.pt` için uygulamanın ONNX dışa aktarma adımını çalıştırır (Ultralytics ağırlıkları ilk kullanımda indirir).
+1. Dışa aktarılmış model zaten varsa (paket 14 Nano başlangıç modelini içerir) Python atlanır. Yoksa uygulama Python 3.9–3.13 sürümünü bulur (MATLAB `pyenv` → `py` başlatıcısı → `PATH`'teki `python`), `torch`, `torchvision`, `ultralytics`, `onnx>=1.12.0,<2.0.0`, `scipy` ve `numpy` paketlerini kontrol eder (eksikse `pip install` önerir) ve `yolo26<boyut>.pt` için uygulamanın ONNX dışa aktarma adımını çalıştırır (Ultralytics ağırlıkları ilk kullanımda indirir).
 2. ONNX dosyasını içe aktarır, tespit başlıklarından sonraki her şeyi temizler ve MATLAB modelini (`yolo26<boyut>_fixed.mat`) uygulamanın model klasörüne kaydeder.
 3. Lamba yeşile döner ("Model: YOLO26n (ONNX)") ve **Validate Model** etkinleşir.
 
-**PT2 Workflow**'da düğmenin adı **PT2** olur: model `torch.export` ile dışa aktarılır ve `loadPyTorchExportedProgram` ile yüklenir (bellekte tutulur). PT2 modunda **Generate MEX Test Code** düğmesi de görünür.
+**PT2 Workflow**'da düğmenin adı **PT2** olur: model `torch.export` ile dışa aktarılır ve `loadPyTorchExportedProgram` ile yüklenir (bellekte tutulur). *(Not: `MATLAB Coder Support Package for PyTorch and LiteRT Models` kurulduktan sonra PT2 için gerekli Torch-MLIR çalışma zamanını yüklemek üzere MATLAB'de bir kez `coder.torchSetup` çalıştırılmalıdır.)* PT2 modunda **Generate MEX Test Code** düğmesi de görünür.
 
 | PT2 iş akışı ①, PT2 düğmesi ② | PT2 modeli yüklendi |
 |---|---|
@@ -246,8 +246,8 @@ flowchart LR
 Her kart için bir kez kontrol edin (referans kart: **Jetson AGX Orin**, compute capability 8.7):
 
 - [ ] MATLAB sürümünüzün desteklediği bir JetPack, **CUDA, cuDNN ve TensorRT** ile birlikte kurulu.
-- [ ] *SDL Video Display* bloğu için SDL 1.2 (`sudo apt install libsdl1.2-dev`); kamera bloğu için `/dev/video0` üzerinde bir USB/CSI kamera.
-- [ ] SSH kullanıcısının ortamında CUDA tanımlı, ör. `~/.bashrc` içinde:
+- [ ] Kamera, OpenCV çizimi ve *SDL Video Display* bloğu için sistem kütüphaneleri (`sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils`) ve `/dev/video0` üzerinde bir USB/CSI kamera. *(Aktif X11 masaüstü olmadan SSH üzerinden başsız çalıştırmak için `SDL_VIDEODRIVER=dummy` kullanın.)*
+- [ ] SSH kullanıcısının **non-interactive** ortamında CUDA tanımlı olmalı (export satırlarını `~/.bashrc` dosyasındaki etkileşimli kontrol bloğunun **üstüne**, ya da `~/.profile` / `/etc/environment` içine ekleyin):
   ```bash
   export PATH=/usr/local/cuda/bin:$PATH
   export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
@@ -358,7 +358,7 @@ Model **HARDWARE** sekmesiyle açılır:
 ![Jetson HARDWARE sekmesi](screenshots/38_jetson_simulink_hardware_tab.png)
 
 1. ① **Hardware Board** `NVIDIA Jetson` gösterir.
-2. ② **Hardware Settings** → *Hardware Implementation → Target hardware resources → Board Parameters*: kartın **Device Address**, **Username** ve **Password** (**Edit**) bilgilerini girin. Uygulama SSH bilgilerini modele kopyalamaz. (Aşağıdaki görüntü DRIVE modelinden alınmıştır; Jetson modelinde sayfa aynıdır, yalnızca *Hardware board = NVIDIA Jetson* olur.)
+2. ② **Hardware Settings** → *Hardware Implementation → Target hardware resources → Board Parameters*: **Device Address** ve **Username** alanlarını kontrol edin (V2'de Studio SSH oturumundan otomatik doldurulur) ve kartın **Password** bilgisini **Edit** ile girin. (Aşağıdaki görüntü DRIVE modelinden alınmıştır; Jetson modelinde sayfa aynıdır, yalnızca *Hardware board = NVIDIA Jetson* olur.)
 
    ![Kart parametreleri](screenshots/36_drive_hardware_settings.png)
 
@@ -546,10 +546,10 @@ sequenceDiagram
 | *Jetson SSH connection rejected* / hedef Host Windows'a dönüyor | Yanlış IP (varsayılan `192.168.1.50` bırakılmış), kullanıcı veya parola; SSH kapalı; farklı ağ | Kartın gerçek IP / kullanıcı / parolasını girin; PC'den `ping` ve `ssh kullanıcı@ip` ile kontrol edin. |
 | **Generate Jetson Simulink** gri | Hedef bağlı bir Jetson değil veya model doğrulanmamış | Bağlanın (§13) ve doğrulayın (§6). |
 | Jetson derlemesi **SOURCE_ONLY (SSH Connection Error)** ile bitiyor | Uzak derleme sırasında karta ulaşılamadı | Ağı kontrol edin; veya `codegen/<tür>/<giriş>` klasörünü karta kopyalayıp Makefile'ı orada çalıştırın. |
-| Kartta *SDL Video Display* / kamera hataları | SDL 1.2 eksik, `/dev/video0`'da kamera yok | `sudo apt install libsdl1.2-dev`; kamera takın; `ls /dev/video*` ile kontrol edin. |
-| Kart üzerindeki derlemede CUDA bulunamıyor | SSH kullanıcısı için `PATH` / `LD_LIBRARY_PATH` tanımsız | CUDA export satırlarını `~/.bashrc`'ye ekleyin (§12). |
+| Kartta *SDL Video Display* / kamera / link hataları | SDL / OpenCV / GStreamer dev kütüphaneleri eksik, `/dev/video0`'da kamera yok veya aktif X11 oturumu yok | `sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils`; kamera takın (`ls /dev/video*`); başsız SSH için `SDL_VIDEODRIVER=dummy` kullanın. |
+| Kart üzerindeki derlemede CUDA bulunamıyor | Non-interactive SSH kabuğunda `PATH` / `LD_LIBRARY_PATH` yüklenmiyor | CUDA export satırlarını `~/.bashrc` içindeki etkileşimli kontrol bloğunun üstüne veya `~/.profile`'a ekleyin (§12). |
 | Xavier / TX2'de yanlış GPU mimarisi | Model compute capability 8.7 kullanıyor | Modelin GPU Code ayarında 7.2 (Xavier) veya 6.2 (TX2) yapın. |
-| *Python 3 was not found* | Kullanılabilir yorumlayıcı yok | Python 3.10–3.12 kurun (PATH'e ekleyin) veya `pyenv` ayarlayın; dışa aktarılmış model varsa gerekmez. |
+| *Python 3 was not found* | Kullanılabilir yorumlayıcı yok | Python 3.9–3.13 kurun (PATH'e ekleyin) veya `pyenv` ayarlayın; dışa aktarılmış model varsa gerekmez. |
 | *TensorRT Missing* | GPU Coder TensorRT kütüphanesi kurulu değil | `gpucoder.installTensorRT` |
 | *No C++ compiler selected* | MEX derleyicisi yok | `mex -setup C++` → MSVC |
 | Derleme başarısız → *Native Fallback* | Log'a bakın | `coder.checkGpuInstall` |

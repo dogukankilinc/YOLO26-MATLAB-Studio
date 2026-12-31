@@ -161,7 +161,8 @@ A guided MATLAB app that takes **Ultralytics YOLO26** Object Detection and **Sce
 | Deep Learning Toolbox, MATLAB Coder, GPU Coder, Parallel Computing Toolbox, Computer Vision Toolbox, Image Processing Toolbox | **Always** |
 | GPU Coder Interface for Deep Learning | **Always** (TensorRT / cuDNN) |
 | Deep Learning Toolbox Converter for ONNX Model Format | ONNX workflow (Object Detection & Text OCR) |
-| Deep Learning Toolbox Converter for PyTorch Model Format, MATLAB Coder Support Package for PyTorch and LiteRT Models | PT2 workflow |
+| MATLAB Coder Support Package for PyTorch and LiteRT Models *(+ run `coder.torchSetup` once)* | PT2 workflow *(Torch-MLIR runtime required for `loadPyTorchExportedProgram`; `Converter for PyTorch Model Format` is optional/legacy)* |
+| MATLAB Coder Interface for Deep Learning | Recommended (host Simulink ONNX S-function compilation) |
 | MATLAB Support Package for USB Webcams | Camera tests (otherwise simulation mode only) |
 | Simulink, Simulink Coder | Simulink models |
 | Embedded Coder, MATLAB Coder Support Package for NVIDIA Jetson and NVIDIA DRIVE Platforms | **Jetson / DRIVE** targets |
@@ -172,8 +173,8 @@ A guided MATLAB app that takes **Ultralytics YOLO26** Object Detection and **Sce
 |---|---|
 | Board | NVIDIA Jetson (tested: **Jetson AGX Orin**) or NVIDIA DRIVE AGX |
 | Software | JetPack / DRIVE OS supported by MATLAB R2026a, with CUDA, cuDNN and TensorRT |
-| Simulink model | SDL 1.2 (`libsdl1.2-dev`) for the display block, USB/CSI camera on `/dev/video0` |
-| Environment | CUDA on `PATH` / `LD_LIBRARY_PATH` of the SSH user (e.g. `~/.bashrc`) |
+| Simulink model | `sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils`, USB/CSI camera on `/dev/video0` *(set `SDL_VIDEODRIVER=dummy` when running headless over SSH without an active X11 desktop)* |
+| Environment | CUDA on `PATH` / `LD_LIBRARY_PATH` for **non-interactive** SSH shells (place exports above the interactive guard in `~/.bashrc`, or in `~/.profile` / `/etc/environment`) |
 | Network | Board and PC on the same network, SSH enabled (IP address, username, password) |
 
 ---

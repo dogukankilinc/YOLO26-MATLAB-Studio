@@ -103,7 +103,7 @@ table td[width="50%"] { width: 50%; }
 <body>
 <main>
 <div align="center">
-<h1 id="yolo26-deployment-studio-v2-user-manual">YOLO26 Deployment Studio V2 — User Manual</h1>
+<h1 id="yolo26-deployment-studio-v2--user-manual">YOLO26 Deployment Studio V2 — User Manual</h1>
 <p><strong>Step-by-step guide for every screen: Object Detection &amp; Scene Text OCR across Host Windows, NVIDIA Jetson and NVIDIA DRIVE</strong></p>
 <p><a href="../README.html">README (English)</a> · <a href="../README_TR.html">README (Türkçe)</a> · <a href="ARTICLE_EN.html">Article (EN)</a> · <a href="MAKALE_TR.html">Makale (TR)</a> · <a href="KULLANIM_KILAVUZU.html">Türkçe kılavuz → KULLANIM_KILAVUZU.md</a> · <a href="reports/AGX_Orin_YOLO26_Full_FPS_Report.html">AGX Orin FPS Report</a></p>
 </div>
@@ -162,11 +162,11 @@ table td[width="50%"] { width: 50%; }
 <li><a href="#27-upgrading-from-v10--space-safe-add-on-notes">Upgrading from v1.0 &amp; space-safe Add-On notes</a></li>
 </ol>
 <hr />
-<h1 id="part-i-getting-started">Part I – Getting started</h1>
+<h1 id="part-i--getting-started">Part I – Getting started</h1>
 <h2 id="1-before-you-start">1. Before you start</h2>
 <ol>
 <li>Make sure the requirements in the <a href="../README.html#requirements">README</a> are installed — the quickest way is to run <code>install_requirements.m</code> once.</li>
-<li>Start the app: <strong>APPS → YOLO26 Deployment Studio</strong>.</li>
+<li>Start the app: <strong>APPS → YOLO26 Deployment Studio V2</strong>.</li>
 <li>Click <strong>⚙ System Scan</strong> ① (top right). It checks the MATLAB release, the selected C++ compiler, the GPU and its compute capability, the four core toolboxes and whether the cuDNN and TensorRT code-generation interfaces are available.</li>
 </ol>
 <p><img alt="System Scan" src="screenshots/09_system_scan.png" /></p>
@@ -293,7 +293,7 @@ table td[width="50%"] { width: 50%; }
 </tbody>
 </table>
 <hr />
-<h1 id="part-ii-common-steps-every-target">Part II – Common steps (every target)</h1>
+<h1 id="part-ii--common-steps-every-target">Part II – Common steps (every target)</h1>
 <h2 id="4-load-a-model">4. Load a model</h2>
 <ol>
 <li>① Select the <strong>Workflow</strong>: <code>ONNX Workflow</code> or <code>PT2 Workflow</code>.</li>
@@ -303,11 +303,11 @@ table td[width="50%"] { width: 50%; }
 <p><img alt="ONNX import" src="screenshots/10_onnx_import.png" /></p>
 <p>What the <strong>ONNX</strong> button does:</p>
 <ol>
-<li>If the exported model is already available (the package includes YOLO26n), Python is skipped. Otherwise the app finds Python 3 (MATLAB <code>pyenv</code> → <code>py</code> launcher → <code>python</code> on <code>PATH</code>), checks <code>torch</code>, <code>ultralytics</code>, <code>onnx</code> (offers <code>pip install</code> if missing) and runs the app's ONNX export step for <code>yolo26&lt;size&gt;.pt</code> (Ultralytics downloads the weights on first use).</li>
+<li>If the exported model is already available (the package includes 14 Nano starter models), Python is skipped. Otherwise the app finds Python 3.9–3.13 (MATLAB <code>pyenv</code> → <code>py</code> launcher → <code>python</code> on <code>PATH</code>), checks <code>torch</code>, <code>torchvision</code>, <code>ultralytics</code>, <code>onnx&gt;=1.12.0,&lt;2.0.0</code>, <code>scipy</code>, and <code>numpy</code> (offers <code>pip install</code> if missing) and runs the app's ONNX export step for <code>yolo26&lt;size&gt;.pt</code> (Ultralytics downloads the weights on first use).</li>
 <li>Imports the ONNX file, removes everything after the detection heads and saves the MATLAB model <code>yolo26&lt;size&gt;_fixed.mat</code> in the app's model folder.</li>
 <li>The lamp turns green ("Model: YOLO26n (ONNX)") and <strong>Validate Model</strong> is enabled.</li>
 </ol>
-<p>With <strong>PT2 Workflow</strong> the button is labelled <strong>PT2</strong>: the model is exported with <code>torch.export</code> and loaded with <code>loadPyTorchExportedProgram</code> (kept in memory). PT2 mode also shows the <strong>Generate MEX Test Code</strong> button.</p>
+<p>With <strong>PT2 Workflow</strong> the button is labelled <strong>PT2</strong>: the model is exported with <code>torch.export</code> and loaded with <code>loadPyTorchExportedProgram</code> (kept in memory). <em>(Note: after installing <code>MATLAB Coder Support Package for PyTorch and LiteRT Models</code>, run <code>coder.torchSetup</code> once in MATLAB to install the Torch-MLIR runtime required by PT2.)</em> PT2 mode also shows the <strong>Generate MEX Test Code</strong> button.</p>
 <table>
 <thead>
 <tr>
@@ -361,7 +361,7 @@ table td[width="50%"] { width: 50%; }
 <p>Click <strong>✔ Validate Model</strong> ①. The model is loaded and a smoke test is run (ONNX: <code>predict</code> on a 640×640×3 <code>dlarray</code>, on the GPU if available; PT2: <code>invoke</code> on a <code>[1 3 640 640]</code> single array on the CPU). Nothing is written to disk. Afterwards <em>Start Build</em>, <em>Export to Workspace</em>, <em>Generate Simulink Model</em> and <em>Generate Native Test Code</em> are enabled (and <em>Generate Jetson Simulink</em> when the target is a connected Jetson).</p>
 <p><img alt="Validate" src="screenshots/11_onnx_validate.png" /></p>
 <hr />
-<h1 id="part-iii-host-windows-workflow">Part III – Host Windows workflow</h1>
+<h1 id="part-iii--host-windows-workflow">Part III – Host Windows workflow</h1>
 <h2 id="7-build-gpu-code-for-the-pc">7. Build GPU code for the PC</h2>
 <p>With <strong>Target Hardware = Host Windows</strong>, click <strong>⚡ Start Build</strong> ①. The build runs on a parallel worker (<code>parfeval</code>; a process pool is started automatically), so the UI stays responsive; <strong>✖ Cancel Build</strong> stops it. LIB builds run synchronously (MSVC <code>lib.exe</code> does not work inside <code>parfeval</code>).</p>
 <p><img alt="Build running" src="screenshots/13_build_running.png" /></p>
@@ -416,7 +416,7 @@ table td[width="50%"] { width: 50%; }
 </table>
 <p><img alt="Export to workspace" src="screenshots/20_export_workspace.png" /></p>
 <hr />
-<h1 id="part-iv-nvidia-jetson-workflow">Part IV – NVIDIA Jetson workflow</h1>
+<h1 id="part-iv--nvidia-jetson-workflow">Part IV – NVIDIA Jetson workflow</h1>
 <pre><code class="language-mermaid">flowchart LR
     A[&quot;Load + Validate&lt;br/&gt;(Part II)&quot;] --&gt; B[&quot;Target Hardware =&lt;br/&gt;NVIDIA Jetson&quot;]
     B --&gt; C[&quot;SSH dialog&lt;br/&gt;IP · user · password&quot;]
@@ -428,8 +428,8 @@ table td[width="50%"] { width: 50%; }
 <p>Check this once per board (reference board: <strong>Jetson AGX Orin</strong>, compute capability 8.7):</p>
 <ul>
 <li>[ ] JetPack installed (a version supported by your MATLAB release) including <strong>CUDA, cuDNN and TensorRT</strong>.</li>
-<li>[ ] SDL 1.2 (<code>sudo apt install libsdl1.2-dev</code>) for the <em>SDL Video Display</em> block; a USB/CSI camera on <code>/dev/video0</code> for the camera block.</li>
-<li>[ ] CUDA on the SSH user's environment, e.g. in <code>~/.bashrc</code>:
+<li>[ ] System libraries for the camera, OpenCV rendering, and <em>SDL Video Display</em> block (<code>sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils</code>), plus a USB/CSI camera on <code>/dev/video0</code>. <em>(For headless SSH runs without an active X11 desktop session, launch with <code>SDL_VIDEODRIVER=dummy</code>.)</em></li>
+<li>[ ] CUDA on the SSH user's <strong>non-interactive</strong> environment (place exports <strong>above</strong> the interactive guard in <code>~/.bashrc</code>, or in <code>~/.profile</code> / <code>/etc/environment</code>):
   <code>bash
   export PATH=/usr/local/cuda/bin:$PATH
   export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH</code></li>
@@ -587,7 +587,7 @@ table td[width="50%"] { width: 50%; }
 <p><img alt="Jetson HARDWARE tab" src="screenshots/38_jetson_simulink_hardware_tab.png" /></p>
 <ol>
 <li>① <strong>Hardware Board</strong> shows <code>NVIDIA Jetson</code>.</li>
-<li>② <strong>Hardware Settings</strong> → <em>Hardware Implementation → Target hardware resources → Board Parameters</em>: enter the board's <strong>Device Address</strong>, <strong>Username</strong> and <strong>Password</strong> (<strong>Edit</strong>). The app does not copy its SSH credentials into the model.</li>
+<li>② <strong>Hardware Settings</strong> → <em>Hardware Implementation → Target hardware resources → Board Parameters</em>: verify <strong>Device Address</strong> and <strong>Username</strong> (pre-filled from your Studio SSH session in V2) and enter the board's <strong>Password</strong> via <strong>Edit</strong>.</li>
 </ol>
 <p><img alt="Board parameters" src="screenshots/36_drive_hardware_settings.png" /></p>
 <ol start="3">
@@ -595,7 +595,7 @@ table td[width="50%"] { width: 50%; }
 <li>④ <strong>Deploy → Build, Deploy &amp; Start</strong> – generates code for the whole model, builds it on the board and starts it as a stand-alone application; the annotated video appears on the board's display (SDL window).</li>
 </ol>
 <hr />
-<h1 id="part-v-nvidia-drive-workflow">Part V – NVIDIA DRIVE workflow</h1>
+<h1 id="part-v--nvidia-drive-workflow">Part V – NVIDIA DRIVE workflow</h1>
 <h2 id="17-generate-a-drive-simulink-model">17. Generate a DRIVE Simulink model</h2>
 <p>The DRIVE workflow uses the same dialog as the Jetson Simulink model; only the board family differs.</p>
 <ol>
@@ -618,7 +618,7 @@ table td[width="50%"] { width: 50%; }
 <blockquote class="alert-note"><span class="alert-title">NOTE</span><p><strong>Start Build</strong> in the app always cross-compiles with <code>coder.Hardware('NVIDIA Jetson')</code>. For NVIDIA DRIVE use this Simulink route. The DRIVE platform needs DRIVE OS with CUDA, cuDNN and TensorRT, and the same support package on the PC.</p>
 </blockquote>
 <hr />
-<h1 id="part-vi-under-the-hood">Part VI – Under the hood</h1>
+<h1 id="part-vi--under-the-hood">Part VI – Under the hood</h1>
 <h2 id="18-how-the-code-is-generated">18. How the code is generated</h2>
 <pre><code class="language-mermaid">flowchart LR
     A[&quot;YOLO26 .pt&quot;] --&gt;|&quot;export: ONNX or PT2&quot;| B[&quot;Exported model&quot;]
@@ -722,7 +722,7 @@ end
 <li><strong>Non-maximum suppression</strong> per class (IoU &gt; 0.45) → boxes, scores and COCO labels (1…80). Confidence threshold 0.20 in the generated test scripts and Simulink models, 0.05 in the real-time test tab.</li>
 </ul>
 <hr />
-<h1 id="part-vii-reference">Part VII – Reference</h1>
+<h1 id="part-vii--reference">Part VII – Reference</h1>
 <h2 id="19-options-and-compatibility-rules">19. Options and compatibility rules</h2>
 <table>
 <thead>
@@ -936,14 +936,14 @@ end
 <td>Check the network; or copy <code>codegen/&lt;type&gt;/&lt;entry&gt;</code> to the board and run the Makefile there.</td>
 </tr>
 <tr>
-<td><em>SDL Video Display</em> / camera errors on the board</td>
-<td>Missing SDL 1.2, no camera on <code>/dev/video0</code></td>
-<td><code>sudo apt install libsdl1.2-dev</code>; connect a camera; check <code>ls /dev/video*</code>.</td>
+<td><em>SDL Video Display</em> / camera / link errors on the board</td>
+<td>Missing SDL / OpenCV / GStreamer dev libraries, no camera on <code>/dev/video0</code>, or no active X11 session</td>
+<td><code>sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils</code>; connect a camera (<code>ls /dev/video*</code>); use <code>SDL_VIDEODRIVER=dummy</code> for headless SSH.</td>
 </tr>
 <tr>
 <td>CUDA not found during the on-board build</td>
-<td><code>PATH</code> / <code>LD_LIBRARY_PATH</code> not set for the SSH user</td>
-<td>Add the CUDA exports to <code>~/.bashrc</code> (§12).</td>
+<td><code>PATH</code> / <code>LD_LIBRARY_PATH</code> not loaded in non-interactive SSH shells</td>
+<td>Place CUDA exports above the interactive guard in <code>~/.bashrc</code> or in <code>~/.profile</code> (§12).</td>
 </tr>
 <tr>
 <td>Wrong GPU architecture on Xavier / TX2</td>
@@ -953,7 +953,7 @@ end
 <tr>
 <td><em>Python 3 was not found</em></td>
 <td>No usable interpreter</td>
-<td>Install Python 3.10–3.12 (add to PATH) or set <code>pyenv</code>; not needed when the exported model exists.</td>
+<td>Install Python 3.9–3.13 (add to PATH) or set <code>pyenv</code>; not needed when the exported model exists.</td>
 </tr>
 <tr>
 <td><em>TensorRT Missing</em></td>
@@ -988,7 +988,7 @@ end
 </tbody>
 </table>
 <hr />
-<h1 id="part-viii-version-20-scene-text-ocr-onnx-first-agx-orin-benchmarks">Part VIII – Version 2.0 (Scene Text OCR, ONNX-First &amp; AGX Orin Benchmarks)</h1>
+<h1 id="part-viii--version-20-scene-text-ocr-onnx-first--agx-orin-benchmarks">Part VIII – Version 2.0 (Scene Text OCR, ONNX-First &amp; AGX Orin Benchmarks)</h1>
 <h2 id="23-dual-task-selector-object-detection-vs-text-ocr">23. Dual-task selector (Object Detection vs. Text OCR)</h2>
 <p>Version 2.0 adds a top-level <strong>TASK</strong> switcher in the left sidebar (<code>Object Detection</code> / <code>Text OCR</code>) with custom V2 branding (<code>app_icon.png</code>). Selecting a task dynamically updates the workflow dropdown, model sizes, input resolution controls, status lamp, target summary, architecture diagram, and the <strong>Real-time Test</strong> tab readout (<code>DETECTED</code> vs. <code>WORDS FOUND</code> + live recognized text area).</p>
 <p><img alt="YOLO26 Deployment Studio V2 Main Interface" src="screenshots/v2/ui_studio_overview.png" /></p>
@@ -1037,7 +1037,7 @@ end
 <p>The recognizer supports <strong>838 Latin characters</strong>, including full native Turkish diacritics (<code>ğ ü ş ı ö ç İ</code>), and applies automatic 180° orientation rescue when confidence is low.</p>
 <p><img alt="Real-Time 2-Stage Scene Text OCR Tab" src="screenshots/v2/ui_realtime_ocr.png" /></p>
 <p><img alt="Rotated OBB and Native Turkish Diacritics Demo" src="screenshots/v2/demo_ocr_turkish_and_obb.png" /></p>
-<h2 id="25-auto-generated-jetson-simulink-pipelines-yolo26ocr-api">25. Auto-generated Jetson Simulink pipelines &amp; YOLO26OCR API</h2>
+<h2 id="25-auto-generated-jetson-simulink-pipelines--yolo26ocr-api">25. Auto-generated Jetson Simulink pipelines &amp; YOLO26OCR API</h2>
 <p>Clicking <strong>Generate Jetson Simulink</strong> produces the complete Embedded Coder + GPU Coder Simulink model matching your active task (<code>YOLO26_Jetson_Auto</code> for Object Detection, <code>YOLO26_OCR_Jetson_Auto</code> for 2-Stage Text OCR, or <code>YOLO26_TextDet_Jetson_Auto</code> for Det Only), complete with V4L2 camera capture, preprocessing, TensorRT/cuDNN inference, visualization, SDL display, and <code>CLOCK_MONOTONIC</code> FPS telemetry.</p>
 <p><img alt="Auto-Generated NVIDIA Jetson Simulink Pipelines" src="screenshots/v2/simulink_jetson_pipelines.png" /></p>
 <p>For scripting or batch evaluation outside the UI, use the included <code>YOLO26OCR</code> class:</p>
@@ -1046,7 +1046,7 @@ res = ocr.recognize(imread(&quot;sample_image.png&quot;));
 disp(res.FullText);
 ocr.visualize(imread(&quot;sample_image.png&quot;), res);
 </code></pre>
-<h2 id="26-verified-agx-orin-benchmarks-model-selection-guide">26. Verified AGX Orin benchmarks &amp; model selection guide</h2>
+<h2 id="26-verified-agx-orin-benchmarks--model-selection-guide">26. Verified AGX Orin benchmarks &amp; model selection guide</h2>
 <p>All V2 benchmarks were executed directly on an <strong>NVIDIA Jetson AGX Orin Developer Kit</strong> (<code>MAXN</code>, SM <code>8.7</code>, CUDA <code>11.4</code>, cuDNN <code>8.6</code>, TensorRT <code>8.5</code>, OpenCV <code>4.5.4</code>) using MATLAB <strong>R2026a Update 4</strong>, live <code>/dev/video0</code> USB camera input (<code>640×480 @ 30 FPS</code>), <code>SDL_VIDEODRIVER=dummy</code>, and steady-state median <code>CLOCK_MONOTONIC</code> timing (<code>131 / 132</code> OK; <code>87 / 87</code> ONNX <code>100%</code>).</p>
 <p><img alt="NVIDIA Jetson AGX Orin Simulink Compute FPS Benchmarks" src="screenshots/v2/benchmark_agx_orin_fps.png" /></p>
 <table>
@@ -1092,7 +1092,7 @@ ocr.visualize(imread(&quot;sample_image.png&quot;), res);
 </tbody>
 </table>
 <p>See the complete report and raw CSV datasets: <a href="reports/AGX_Orin_YOLO26_Full_FPS_Report.html">AGX_Orin_YOLO26_Full_FPS_Report.md</a> · <a href="reports/AGX_Orin_YOLO26_Full_FPS_Report.html">Interactive HTML Report</a>.</p>
-<h2 id="27-upgrading-from-v10-space-safe-add-on-notes">27. Upgrading from v1.0 &amp; space-safe Add-On notes</h2>
+<h2 id="27-upgrading-from-v10--space-safe-add-on-notes">27. Upgrading from v1.0 &amp; space-safe Add-On notes</h2>
 <ol>
 <li><strong>Uninstall older v1.0 Add-Ons first:</strong> Open MATLAB <strong>Add-On Manager</strong> and remove <code>YOLO26 GPU Coder Deployment Studio</code>, <code>YOLO26 GPU Coder Studio</code>, or <code>YOLO26 GPU Studio TR</code> before installing <code>YOLO26 Deployment Studio V2</code>.</li>
 <li><strong>Starter model bundle (<code>96.5 MB</code>):</strong> The V2 <code>.mlappinstall</code> includes <strong>14 Nano starter models</strong> (<code>YOLO26n</code> ObjDet + <code>YOLO26n-Text</code> @ <code>640/960/1280/1920</code> ONNX + <code>640</code> PT2 + <code>PP-OCRv5</code>). Larger <code>s / m / l / x</code> variants are downloaded and exported on demand when selected.</li>

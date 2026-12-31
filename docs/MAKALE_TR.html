@@ -133,7 +133,7 @@ table td[width="50%"] { width: 50%; }
 </blockquote>
 <hr />
 <h2 id="2-v20-ile-gelen-başlıca-yenilikler">2. v2.0 ile Gelen Başlıca Yenilikler</h2>
-<h3 id="çift-görev-seçici-object-detection-scene-text-ocr">Çift Görev Seçici (Object Detection + Scene Text OCR)</h3>
+<h3 id="çift-görev-seçici-object-detection--scene-text-ocr">Çift Görev Seçici (Object Detection + Scene Text OCR)</h3>
 <p>Sol paneldeki yeni <strong>TASK</strong> seçici sayesinde tek tıkla iki farklı bilgisayarlı görü görevi arasında geçiş yapılabiliyor:</p>
 <ul>
 <li><strong>Object Detection:</strong> <code>YOLO26n / s / m / l / x</code> (COCO 80 sınıf, <code>640×640</code> giriş)</li>
@@ -154,7 +154,7 @@ table td[width="50%"] { width: 50%; }
   </tr>
 </table>
 
-<h3 id="iki-aşamalı-sahne-metni-ocr-mimarisi-eğik-metin-türkçe-destek">İki Aşamalı Sahne Metni OCR Mimarisi (Eğik Metin + Türkçe Destek)</h3>
+<h3 id="i̇ki-aşamalı-sahne-metni-ocr-mimarisi-eğik-metin--türkçe-destek">İki Aşamalı Sahne Metni OCR Mimarisi (Eğik Metin + Türkçe Destek)</h3>
 <p>V2’nin en kapsamlı yeniliği olan sahne metni okuma hattı iki aşamadan oluşuyor:</p>
 <ol>
 <li><strong>Aşama 1 — Tespit (<code>YOLO26-Text OBB</code>):</strong> Sahnedeki yatay veya açılı/eğik metinleri döndürülmüş sınırlayıcı kutularla (<em>Oriented Bounding Box</em>) tespit ediyor.</li>
@@ -199,7 +199,7 @@ table td[width="50%"] { width: 50%; }
 <p><img alt="Eğik OBB ve Yerel Türkçe Karakterler OCR Demosu" src="screenshots/v2/demo_ocr_turkish_and_obb.png" /></p>
 <p><em>Şekil 3: Gerçek iki aşamalı OCR çıktıları — solda çok yönlü eğik metin kutuları (OBB), sağda yerel Türkçe diakritikler (<code>İSTANBUL TÜRKİYE</code>, <code>FİGES MÜHENDİSLİK</code>, <code>ÖLÇÜM ÇÖZÜMÜ</code>, <code>ŞEHİR GÜVENLİĞİ</code>, <code>ğüşıöç</code>).</em></p>
 <hr />
-<h2 id="3-tek-tıkla-jetson-drive-simulink-boru-hatları-ve-yolo26ocr-api">3. Tek Tıkla Jetson &amp; DRIVE Simulink Boru Hatları ve <code>YOLO26OCR</code> API</h2>
+<h2 id="3-tek-tıkla-jetson--drive-simulink-boru-hatları-ve-yolo26ocr-api">3. Tek Tıkla Jetson &amp; DRIVE Simulink Boru Hatları ve <code>YOLO26OCR</code> API</h2>
 <p><strong>Generate Jetson Simulink</strong> düğmesi aktif göreve uygun Embedded Coder + GPU Coder Simulink modelini (<code>YOLO26_Jetson_Auto</code>, <code>YOLO26_OCR_Jetson_Auto</code> veya <code>YOLO26_TextDet_Jetson_Auto</code>) otomatik oluşturuyor. Üretilen modellerde V4L2 kamera yakalama, letterbox ön işleme, TensorRT/cuDNN çıkarım, sonuç çizimi, SDL ekran bloğu ve <strong><code>CLOCK_MONOTONIC</code></strong> tabanlı terminal FPS telemetrisi hazır geliyor.</p>
 <p>Aynı iletişim penceresinden <strong>Generic (Orin, Nano, TX2)</strong>, <strong>Xavier</strong> veya <strong>NVIDIA DRIVE</strong> donanım ailesi seçilebiliyor.</p>
 <p><img alt="Otomatik Üretilen NVIDIA Jetson Simulink Boru Hatları" src="screenshots/v2/simulink_jetson_pipelines.png" /></p>
@@ -219,7 +219,7 @@ ocr.visualize(imread(&quot;ornek_gorsel.png&quot;), res);
 </blockquote>
 <p><img alt="NVIDIA Jetson AGX Orin Simulink Compute FPS Benchmarkları" src="screenshots/v2/benchmark_agx_orin_fps.png" /></p>
 <p><em>Şekil 5: NVIDIA Jetson AGX Orin üzerinde ölçülen gerçek Simulink Compute FPS sonuçları — solda Object Detection (<code>640×640</code>), sağda Tam 2 Aşamalı OCR (<code>640 → 1920</code>).</em></p>
-<h3 id="en-iyi-agx-orin-compute-fps-değerleri">En İyi AGX Orin Compute FPS Değerleri</h3>
+<h3 id="en-i̇yi-agx-orin-compute-fps-değerleri">En İyi AGX Orin Compute FPS Değerleri</h3>
 <table>
 <thead>
 <tr>
@@ -250,7 +250,7 @@ ocr.visualize(imread(&quot;ornek_gorsel.png&quot;), res);
 </tr>
 </tbody>
 </table>
-<h3 id="tam-ocr-çözünürlük-ölçeklemesi-640-960-1280-1920-compute-fps">Tam OCR Çözünürlük Ölçeklemesi (<code>640 / 960 / 1280 / 1920</code> Compute FPS)</h3>
+<h3 id="tam-ocr-çözünürlük-ölçeklemesi-640--960--1280--1920-compute-fps">Tam OCR Çözünürlük Ölçeklemesi (<code>640 / 960 / 1280 / 1920</code> Compute FPS)</h3>
 <table>
 <thead>
 <tr>
@@ -318,7 +318,7 @@ ocr.visualize(imread(&quot;ornek_gorsel.png&quot;), res);
 <blockquote class="alert-tip"><span class="alert-title">TIP</span><p><strong>v1.0’dan Geçiş Notu:</strong> Daha önce v1.0 sürümünü kurduysanız, yol (path) çakışmasını önlemek için V2’yi kurmadan önce MATLAB <strong>Add-On Manager</strong>’dan eski v1.0 eklentilerini kaldırmanız önerilir.</p>
 </blockquote>
 <hr />
-<h2 id="6-indirme-dokümantasyon-ve-kaynaklar">6. İndirme, Dokümantasyon ve Kaynaklar</h2>
+<h2 id="6-i̇ndirme-dokümantasyon-ve-kaynaklar">6. İndirme, Dokümantasyon ve Kaynaklar</h2>
 <ul>
 <li><strong>GitHub Deposu (EN &amp; TR Dokümantasyon + Raporlar):</strong> <a href="https://github.com/dogukankilinc/YOLO26-MATLAB-Studio">dogukankilinc/YOLO26-MATLAB-Studio</a></li>
 <li><strong>Doğrudan v2.0.0 Kurulum Paketi (<code>.mlappinstall</code> — <code>96,5 MB</code>):</strong> <a href="https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases/tag/v2.0.0">releases/tag/v2.0.0</a></li>

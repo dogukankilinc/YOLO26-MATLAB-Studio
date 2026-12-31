@@ -103,7 +103,7 @@ table td[width="50%"] { width: 50%; }
 <body>
 <main>
 <div align="center">
-<h1 id="yolo26-deployment-studio-v2-kullanım-kılavuzu">YOLO26 Deployment Studio V2 — Kullanım Kılavuzu</h1>
+<h1 id="yolo26-deployment-studio-v2--kullanım-kılavuzu">YOLO26 Deployment Studio V2 — Kullanım Kılavuzu</h1>
 <p><strong>Tüm ekranlar için adım adım rehber: Object Detection &amp; Scene Text OCR — Host Windows, NVIDIA Jetson ve NVIDIA DRIVE iş akışları</strong></p>
 <p><a href="../README.html">README (English)</a> · <a href="../README_TR.html">README (Türkçe)</a> · <a href="MAKALE_TR.html">Makale (TR)</a> · <a href="ARTICLE_EN.html">Article (EN)</a> · <a href="USER_MANUAL.html">English Manual → USER_MANUAL.md</a> · <a href="reports/AGX_Orin_YOLO26_Full_FPS_Report.html">AGX Orin FPS Raporu</a></p>
 </div>
@@ -111,7 +111,7 @@ table td[width="50%"] { width: 50%; }
 <p><strong>Ekran görüntüleri hakkında:</strong> Tüm görüntüler çalışan uygulamadan alınmıştır (MATLAB R2026a, RTX 4050 Laptop GPU, yerel ağdaki NVIDIA Jetson AGX Orin). Numaralı kırmızı çerçeveler (①, ②, …) tıklanacak kontrolleri sırasıyla gösterir.</p>
 </blockquote>
 <hr />
-<h2 id="içindekiler">İçindekiler</h2>
+<h2 id="i̇çindekiler">İçindekiler</h2>
 <p><strong>Bölüm I – Başlarken</strong>
 1. <a href="#1-başlamadan-önce">Başlamadan önce</a>
 2. <a href="#2-ana-pencere">Ana pencere</a>
@@ -162,11 +162,11 @@ table td[width="50%"] { width: 50%; }
 <li><a href="#27-v10dan-geçiş-ve-boşluklu-add-on-yolu-notları">v1.0'dan geçiş ve boşluklu Add-On yolu notları</a></li>
 </ol>
 <hr />
-<h1 id="bölüm-i-başlarken">Bölüm I – Başlarken</h1>
+<h1 id="bölüm-i--başlarken">Bölüm I – Başlarken</h1>
 <h2 id="1-başlamadan-önce">1. Başlamadan önce</h2>
 <ol>
 <li><a href="../README_TR.html#gereksinimler">README (Türkçe)</a>'deki gereksinimlerin kurulu olduğundan emin olun — en hızlı yol <code>install_requirements.m</code>'yi bir kez çalıştırmaktır.</li>
-<li>Uygulamayı başlatın: <strong>APPS → YOLO26 Deployment Studio</strong>.</li>
+<li>Uygulamayı başlatın: <strong>APPS → YOLO26 Deployment Studio V2</strong>.</li>
 <li>Sağ üstteki <strong>⚙ System Scan</strong> ① düğmesine tıklayın. MATLAB sürümünü, seçili C++ derleyicisini, GPU'yu ve compute capability değerini, dört temel toolbox'ı ve cuDNN / TensorRT kod üretim arayüzlerinin kullanılabilirliğini kontrol eder.</li>
 </ol>
 <p><img alt="System Scan" src="screenshots/09_system_scan.png" /></p>
@@ -293,7 +293,7 @@ table td[width="50%"] { width: 50%; }
 </tbody>
 </table>
 <hr />
-<h1 id="bölüm-ii-ortak-adımlar-tüm-hedefler">Bölüm II – Ortak adımlar (tüm hedefler)</h1>
+<h1 id="bölüm-ii--ortak-adımlar-tüm-hedefler">Bölüm II – Ortak adımlar (tüm hedefler)</h1>
 <h2 id="4-modeli-yükleyin">4. Modeli yükleyin</h2>
 <ol>
 <li>① <strong>Workflow</strong> seçin: <code>ONNX Workflow</code> veya <code>PT2 Workflow</code>.</li>
@@ -303,11 +303,11 @@ table td[width="50%"] { width: 50%; }
 <p><img alt="ONNX içe aktarma" src="screenshots/10_onnx_import.png" /></p>
 <p><strong>ONNX</strong> düğmesinin yaptıkları:</p>
 <ol>
-<li>Dışa aktarılmış model zaten varsa (paket YOLO26n'i içerir) Python atlanır. Yoksa uygulama Python 3'ü bulur (MATLAB <code>pyenv</code> → <code>py</code> başlatıcısı → <code>PATH</code>'teki <code>python</code>), <code>torch</code>, <code>ultralytics</code>, <code>onnx</code> paketlerini kontrol eder (eksikse <code>pip install</code> önerir) ve <code>yolo26&lt;boyut&gt;.pt</code> için uygulamanın ONNX dışa aktarma adımını çalıştırır (Ultralytics ağırlıkları ilk kullanımda indirir).</li>
+<li>Dışa aktarılmış model zaten varsa (paket 14 Nano başlangıç modelini içerir) Python atlanır. Yoksa uygulama Python 3.9–3.13 sürümünü bulur (MATLAB <code>pyenv</code> → <code>py</code> başlatıcısı → <code>PATH</code>'teki <code>python</code>), <code>torch</code>, <code>torchvision</code>, <code>ultralytics</code>, <code>onnx&gt;=1.12.0,&lt;2.0.0</code>, <code>scipy</code> ve <code>numpy</code> paketlerini kontrol eder (eksikse <code>pip install</code> önerir) ve <code>yolo26&lt;boyut&gt;.pt</code> için uygulamanın ONNX dışa aktarma adımını çalıştırır (Ultralytics ağırlıkları ilk kullanımda indirir).</li>
 <li>ONNX dosyasını içe aktarır, tespit başlıklarından sonraki her şeyi temizler ve MATLAB modelini (<code>yolo26&lt;boyut&gt;_fixed.mat</code>) uygulamanın model klasörüne kaydeder.</li>
 <li>Lamba yeşile döner ("Model: YOLO26n (ONNX)") ve <strong>Validate Model</strong> etkinleşir.</li>
 </ol>
-<p><strong>PT2 Workflow</strong>'da düğmenin adı <strong>PT2</strong> olur: model <code>torch.export</code> ile dışa aktarılır ve <code>loadPyTorchExportedProgram</code> ile yüklenir (bellekte tutulur). PT2 modunda <strong>Generate MEX Test Code</strong> düğmesi de görünür.</p>
+<p><strong>PT2 Workflow</strong>'da düğmenin adı <strong>PT2</strong> olur: model <code>torch.export</code> ile dışa aktarılır ve <code>loadPyTorchExportedProgram</code> ile yüklenir (bellekte tutulur). <em>(Not: <code>MATLAB Coder Support Package for PyTorch and LiteRT Models</code> kurulduktan sonra PT2 için gerekli Torch-MLIR çalışma zamanını yüklemek üzere MATLAB'de bir kez <code>coder.torchSetup</code> çalıştırılmalıdır.)</em> PT2 modunda <strong>Generate MEX Test Code</strong> düğmesi de görünür.</p>
 <table>
 <thead>
 <tr>
@@ -361,7 +361,7 @@ table td[width="50%"] { width: 50%; }
 <p><strong>✔ Validate Model</strong> ① düğmesine tıklayın. Model yüklenir ve smoke test çalıştırılır (ONNX: 640×640×3 <code>dlarray</code> ile <code>predict</code>, varsa GPU'da; PT2: <code>[1 3 640 640]</code> single dizi ile CPU'da <code>invoke</code>). Diske hiçbir şey yazılmaz. Ardından <em>Start Build</em>, <em>Export to Workspace</em>, <em>Generate Simulink Model</em> ve <em>Generate Native Test Code</em> etkinleşir (hedef bağlı bir Jetson ise <em>Generate Jetson Simulink</em> de).</p>
 <p><img alt="Doğrulama" src="screenshots/11_onnx_validate.png" /></p>
 <hr />
-<h1 id="bölüm-iii-host-windows-iş-akışı">Bölüm III – Host Windows iş akışı</h1>
+<h1 id="bölüm-iii--host-windows-iş-akışı">Bölüm III – Host Windows iş akışı</h1>
 <h2 id="7-pc-için-gpu-kodu-derleyin">7. PC için GPU kodu derleyin</h2>
 <p><strong>Target Hardware = Host Windows</strong> iken <strong>⚡ Start Build</strong> ① düğmesine tıklayın. Derleme paralel bir işçide (<code>parfeval</code>; process pool otomatik açılır) çalışır, arayüz donmaz; <strong>✖ Cancel Build</strong> ile durdurulabilir. LIB derlemeleri senkron çalışır (MSVC <code>lib.exe</code> <code>parfeval</code> içinde çalışmaz).</p>
 <p><img alt="Derleme sürüyor" src="screenshots/13_build_running.png" /></p>
@@ -416,7 +416,7 @@ table td[width="50%"] { width: 50%; }
 </table>
 <p><img alt="Workspace'e aktar" src="screenshots/20_export_workspace.png" /></p>
 <hr />
-<h1 id="bölüm-iv-nvidia-jetson-iş-akışı">Bölüm IV – NVIDIA Jetson iş akışı</h1>
+<h1 id="bölüm-iv--nvidia-jetson-iş-akışı">Bölüm IV – NVIDIA Jetson iş akışı</h1>
 <pre><code class="language-mermaid">flowchart LR
     A[&quot;Yükle + Doğrula&lt;br/&gt;(Bölüm II)&quot;] --&gt; B[&quot;Target Hardware =&lt;br/&gt;NVIDIA Jetson&quot;]
     B --&gt; C[&quot;SSH penceresi&lt;br/&gt;IP · kullanıcı · parola&quot;]
@@ -428,8 +428,8 @@ table td[width="50%"] { width: 50%; }
 <p>Her kart için bir kez kontrol edin (referans kart: <strong>Jetson AGX Orin</strong>, compute capability 8.7):</p>
 <ul>
 <li>[ ] MATLAB sürümünüzün desteklediği bir JetPack, <strong>CUDA, cuDNN ve TensorRT</strong> ile birlikte kurulu.</li>
-<li>[ ] <em>SDL Video Display</em> bloğu için SDL 1.2 (<code>sudo apt install libsdl1.2-dev</code>); kamera bloğu için <code>/dev/video0</code> üzerinde bir USB/CSI kamera.</li>
-<li>[ ] SSH kullanıcısının ortamında CUDA tanımlı, ör. <code>~/.bashrc</code> içinde:
+<li>[ ] Kamera, OpenCV çizimi ve <em>SDL Video Display</em> bloğu için sistem kütüphaneleri (<code>sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils</code>) ve <code>/dev/video0</code> üzerinde bir USB/CSI kamera. <em>(Aktif X11 masaüstü olmadan SSH üzerinden başsız çalıştırmak için <code>SDL_VIDEODRIVER=dummy</code> kullanın.)</em></li>
+<li>[ ] SSH kullanıcısının <strong>non-interactive</strong> ortamında CUDA tanımlı olmalı (export satırlarını <code>~/.bashrc</code> dosyasındaki etkileşimli kontrol bloğunun <strong>üstüne</strong>, ya da <code>~/.profile</code> / <code>/etc/environment</code> içine ekleyin):
   <code>bash
   export PATH=/usr/local/cuda/bin:$PATH
   export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH</code></li>
@@ -587,7 +587,7 @@ table td[width="50%"] { width: 50%; }
 <p><img alt="Jetson HARDWARE sekmesi" src="screenshots/38_jetson_simulink_hardware_tab.png" /></p>
 <ol>
 <li>① <strong>Hardware Board</strong> <code>NVIDIA Jetson</code> gösterir.</li>
-<li>② <strong>Hardware Settings</strong> → <em>Hardware Implementation → Target hardware resources → Board Parameters</em>: kartın <strong>Device Address</strong>, <strong>Username</strong> ve <strong>Password</strong> (<strong>Edit</strong>) bilgilerini girin. Uygulama SSH bilgilerini modele kopyalamaz. (Aşağıdaki görüntü DRIVE modelinden alınmıştır; Jetson modelinde sayfa aynıdır, yalnızca <em>Hardware board = NVIDIA Jetson</em> olur.)</li>
+<li>② <strong>Hardware Settings</strong> → <em>Hardware Implementation → Target hardware resources → Board Parameters</em>: <strong>Device Address</strong> ve <strong>Username</strong> alanlarını kontrol edin (V2'de Studio SSH oturumundan otomatik doldurulur) ve kartın <strong>Password</strong> bilgisini <strong>Edit</strong> ile girin. (Aşağıdaki görüntü DRIVE modelinden alınmıştır; Jetson modelinde sayfa aynıdır, yalnızca <em>Hardware board = NVIDIA Jetson</em> olur.)</li>
 </ol>
 <p><img alt="Kart parametreleri" src="screenshots/36_drive_hardware_settings.png" /></p>
 <ol start="3">
@@ -595,7 +595,7 @@ table td[width="50%"] { width: 50%; }
 <li>④ <strong>Deploy → Build, Deploy &amp; Start</strong> – tüm model için kod üretir, kartta derler ve bağımsız bir uygulama olarak başlatır; işaretli video kartın ekranında (SDL penceresi) görünür.</li>
 </ol>
 <hr />
-<h1 id="bölüm-v-nvidia-drive-iş-akışı">Bölüm V – NVIDIA DRIVE iş akışı</h1>
+<h1 id="bölüm-v--nvidia-drive-iş-akışı">Bölüm V – NVIDIA DRIVE iş akışı</h1>
 <h2 id="17-drive-simulink-modeli-üretin">17. DRIVE Simulink modeli üretin</h2>
 <p>DRIVE iş akışı Jetson Simulink modeliyle aynı pencereyi kullanır; yalnızca kart ailesi farklıdır.</p>
 <ol>
@@ -618,7 +618,7 @@ table td[width="50%"] { width: 50%; }
 <blockquote class="alert-note"><span class="alert-title">NOTE</span><p>Uygulamadaki <strong>Start Build</strong> her zaman <code>coder.Hardware('NVIDIA Jetson')</code> ile çapraz derleme yapar. NVIDIA DRIVE için bu Simulink yolunu kullanın. DRIVE platformunda CUDA, cuDNN ve TensorRT içeren DRIVE OS, PC'de ise aynı destek paketi gerekir.</p>
 </blockquote>
 <hr />
-<h1 id="bölüm-vi-perde-arkası">Bölüm VI – Perde arkası</h1>
+<h1 id="bölüm-vi--perde-arkası">Bölüm VI – Perde arkası</h1>
 <h2 id="18-kod-nasıl-üretiliyor">18. Kod nasıl üretiliyor?</h2>
 <pre><code class="language-mermaid">flowchart LR
     A[&quot;YOLO26 .pt&quot;] --&gt;|&quot;dışa aktarma: ONNX veya PT2&quot;| B[&quot;Dışa aktarılmış model&quot;]
@@ -634,7 +634,7 @@ table td[width="50%"] { width: 50%; }
 <li><strong>ONNX:</strong> ONNX dosyası yazılmadan önce (opset 14, 640×640, batch 1, statik boyutlar, FP32) uygulama Ultralytics modelini MATLAB'e uyarlar: tespit başlığı <strong>altı ham tensör</strong> döndürür (stride 8, 16 ve 32 için kutu mesafeleri ve sınıf skorları), böylece son işleme MATLAB'de yapılır; kanal bölme ve dikkat (attention) işlemleri GPU Coder'ın desteklediği biçimde yeniden yazılır; PSA bloklarındaki dikkat dalı atlanır (doğruluğu biraz değiştirebilir).</li>
 <li><strong>PT2:</strong> model, uçtan uca NMS kapatılarak <code>torch.export</code> ile dışa aktarılır; bu, grafı TensorRT dostu tutar. Tek bir <code>[1, 84, 8400]</code> tensör döndürür (8400 aday için 4 kutu değeri + 80 sınıf skoru).</li>
 </ul>
-<h3 id="182-içe-aktarma-ve-doğrulama">18.2 İçe aktarma ve doğrulama</h3>
+<h3 id="182-i̇çe-aktarma-ve-doğrulama">18.2 İçe aktarma ve doğrulama</h3>
 <ul>
 <li><strong>ONNX:</strong> dosya MATLAB ağı olarak içe aktarılır, tespit başlıkları bulunur ve sonrasındaki her şey silinir; sonuç saf bir <code>dlnetwork</code>'tür. YOLO26n için: <strong>324 katman, ~2,50 M parametre</strong>, çıkışlar <code>80×80×4 / 80×80×80</code> (stride 8), <code>40×40×4 / 40×40×80</code> (stride 16), <code>20×20×4 / 20×20×80</code> (stride 32).</li>
 <li><strong>PT2:</strong> <code>.pt2</code> dosyası PyTorch ExportedProgram olarak yüklenir.</li>
@@ -722,7 +722,7 @@ end
 <li>Sınıf bazlı <strong>non-maximum suppression</strong> (IoU &gt; 0.45) → kutular, skorlar ve COCO etiketleri (1…80). Güven eşiği üretilen test betiklerinde ve Simulink modellerinde 0.20, gerçek zamanlı test sekmesinde 0.05'tir.</li>
 </ul>
 <hr />
-<h1 id="bölüm-vii-başvuru">Bölüm VII – Başvuru</h1>
+<h1 id="bölüm-vii--başvuru">Bölüm VII – Başvuru</h1>
 <h2 id="19-seçenekler-ve-uyumluluk-kuralları">19. Seçenekler ve uyumluluk kuralları</h2>
 <table>
 <thead>
@@ -936,14 +936,14 @@ end
 <td>Ağı kontrol edin; veya <code>codegen/&lt;tür&gt;/&lt;giriş&gt;</code> klasörünü karta kopyalayıp Makefile'ı orada çalıştırın.</td>
 </tr>
 <tr>
-<td>Kartta <em>SDL Video Display</em> / kamera hataları</td>
-<td>SDL 1.2 eksik, <code>/dev/video0</code>'da kamera yok</td>
-<td><code>sudo apt install libsdl1.2-dev</code>; kamera takın; <code>ls /dev/video*</code> ile kontrol edin.</td>
+<td>Kartta <em>SDL Video Display</em> / kamera / link hataları</td>
+<td>SDL / OpenCV / GStreamer dev kütüphaneleri eksik, <code>/dev/video0</code>'da kamera yok veya aktif X11 oturumu yok</td>
+<td><code>sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils</code>; kamera takın (<code>ls /dev/video*</code>); başsız SSH için <code>SDL_VIDEODRIVER=dummy</code> kullanın.</td>
 </tr>
 <tr>
 <td>Kart üzerindeki derlemede CUDA bulunamıyor</td>
-<td>SSH kullanıcısı için <code>PATH</code> / <code>LD_LIBRARY_PATH</code> tanımsız</td>
-<td>CUDA export satırlarını <code>~/.bashrc</code>'ye ekleyin (§12).</td>
+<td>Non-interactive SSH kabuğunda <code>PATH</code> / <code>LD_LIBRARY_PATH</code> yüklenmiyor</td>
+<td>CUDA export satırlarını <code>~/.bashrc</code> içindeki etkileşimli kontrol bloğunun üstüne veya <code>~/.profile</code>'a ekleyin (§12).</td>
 </tr>
 <tr>
 <td>Xavier / TX2'de yanlış GPU mimarisi</td>
@@ -953,7 +953,7 @@ end
 <tr>
 <td><em>Python 3 was not found</em></td>
 <td>Kullanılabilir yorumlayıcı yok</td>
-<td>Python 3.10–3.12 kurun (PATH'e ekleyin) veya <code>pyenv</code> ayarlayın; dışa aktarılmış model varsa gerekmez.</td>
+<td>Python 3.9–3.13 kurun (PATH'e ekleyin) veya <code>pyenv</code> ayarlayın; dışa aktarılmış model varsa gerekmez.</td>
 </tr>
 <tr>
 <td><em>TensorRT Missing</em></td>
@@ -988,15 +988,15 @@ end
 </tbody>
 </table>
 <hr />
-<h1 id="bölüm-viii-sürüm-20-sahne-metni-ocr-onnx-öncelikli-iş-akışı-ve-agx-orin-benchmarkları">Bölüm VIII – Sürüm 2.0 (Sahne Metni OCR, ONNX Öncelikli İş Akışı ve AGX Orin Benchmarkları)</h1>
-<h2 id="23-çift-görev-seçici-object-detection-text-ocr">23. Çift görev seçici (Object Detection / Text OCR)</h2>
+<h1 id="bölüm-viii--sürüm-20-sahne-metni-ocr-onnx-öncelikli-i̇ş-akışı-ve-agx-orin-benchmarkları">Bölüm VIII – Sürüm 2.0 (Sahne Metni OCR, ONNX Öncelikli İş Akışı ve AGX Orin Benchmarkları)</h1>
+<h2 id="23-çift-görev-seçici-object-detection--text-ocr">23. Çift görev seçici (Object Detection / Text OCR)</h2>
 <p>Sürüm 2.0, sol panelin en üstüne özel V2 logosuyla birlikte bir <strong>TASK</strong> seçicisi (<code>Object Detection</code> / <code>Text OCR</code>) ekler. Görev seçildiğinde iş akışı menüsü, model boyutları, çözünürlük seçici, durum lambası, hedef özeti, mimari diyagramı ve <strong>Real-time Test</strong> sekmesi (<code>DETECTED</code> vs. <code>WORDS FOUND</code> + canlı okunan metin kutusu) otomatik güncellenir.</p>
 <p><img alt="YOLO26 Deployment Studio V2 Ana Arayüz" src="screenshots/v2/ui_studio_overview.png" /></p>
 <ul>
 <li><strong>Object Detection:</strong> <code>ONNX Workflow</code> (önerilen) veya <code>PT2 Workflow</code> ile <code>YOLO26n / s / m / l / x</code> (<code>640×640</code>, COCO 80 sınıf).</li>
 <li><strong>Text OCR:</strong> <code>640×640</code>, <code>960×960</code>, <code>1280×1280</code> veya <code>1920×1920</code> çözünürlüklerde <code>YOLO26n / s / m / l / x-Text</code> (döndürülmüş kutular — OBB).</li>
 </ul>
-<h2 id="24-iki-aşamalı-sahne-metni-ocr-iş-akışı">24. İki aşamalı Sahne Metni OCR iş akışı</h2>
+<h2 id="24-i̇ki-aşamalı-sahne-metni-ocr-iş-akışı">24. İki aşamalı Sahne Metni OCR iş akışı</h2>
 <p><strong>Text OCR</strong> modunda dört seçenek sunulur:</p>
 <table>
 <thead>

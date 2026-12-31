@@ -71,7 +71,7 @@
 ## 1. Before you start
 
 1. Make sure the requirements in the [README](../README.md#requirements) are installed — the quickest way is to run `install_requirements.m` once.
-2. Start the app: **APPS → YOLO26 Deployment Studio**.
+2. Start the app: **APPS → YOLO26 Deployment Studio V2**.
 3. Click **⚙ System Scan** ① (top right). It checks the MATLAB release, the selected C++ compiler, the GPU and its compute capability, the four core toolboxes and whether the cuDNN and TensorRT code-generation interfaces are available.
 
 ![System Scan](screenshots/09_system_scan.png)
@@ -126,11 +126,11 @@ Every **?** button opens a slide-in panel. The **Detail Level** switch toggles b
 
 What the **ONNX** button does:
 
-1. If the exported model is already available (the package includes YOLO26n), Python is skipped. Otherwise the app finds Python 3 (MATLAB `pyenv` → `py` launcher → `python` on `PATH`), checks `torch`, `ultralytics`, `onnx` (offers `pip install` if missing) and runs the app's ONNX export step for `yolo26<size>.pt` (Ultralytics downloads the weights on first use).
+1. If the exported model is already available (the package includes 14 Nano starter models), Python is skipped. Otherwise the app finds Python 3.9–3.13 (MATLAB `pyenv` → `py` launcher → `python` on `PATH`), checks `torch`, `torchvision`, `ultralytics`, `onnx>=1.12.0,<2.0.0`, `scipy`, and `numpy` (offers `pip install` if missing) and runs the app's ONNX export step for `yolo26<size>.pt` (Ultralytics downloads the weights on first use).
 2. Imports the ONNX file, removes everything after the detection heads and saves the MATLAB model `yolo26<size>_fixed.mat` in the app's model folder.
 3. The lamp turns green ("Model: YOLO26n (ONNX)") and **Validate Model** is enabled.
 
-With **PT2 Workflow** the button is labelled **PT2**: the model is exported with `torch.export` and loaded with `loadPyTorchExportedProgram` (kept in memory). PT2 mode also shows the **Generate MEX Test Code** button.
+With **PT2 Workflow** the button is labelled **PT2**: the model is exported with `torch.export` and loaded with `loadPyTorchExportedProgram` (kept in memory). *(Note: after installing `MATLAB Coder Support Package for PyTorch and LiteRT Models`, run `coder.torchSetup` once in MATLAB to install the Torch-MLIR runtime required by PT2.)* PT2 mode also shows the **Generate MEX Test Code** button.
 
 | PT2 workflow ①, PT2 button ② | PT2 model loaded |
 |---|---|
@@ -246,8 +246,8 @@ flowchart LR
 Check this once per board (reference board: **Jetson AGX Orin**, compute capability 8.7):
 
 - [ ] JetPack installed (a version supported by your MATLAB release) including **CUDA, cuDNN and TensorRT**.
-- [ ] SDL 1.2 (`sudo apt install libsdl1.2-dev`) for the *SDL Video Display* block; a USB/CSI camera on `/dev/video0` for the camera block.
-- [ ] CUDA on the SSH user's environment, e.g. in `~/.bashrc`:
+- [ ] System libraries for the camera, OpenCV rendering, and *SDL Video Display* block (`sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils`), plus a USB/CSI camera on `/dev/video0`. *(For headless SSH runs without an active X11 desktop session, launch with `SDL_VIDEODRIVER=dummy`.)*
+- [ ] CUDA on the SSH user's **non-interactive** environment (place exports **above** the interactive guard in `~/.bashrc`, or in `~/.profile` / `/etc/environment`):
   ```bash
   export PATH=/usr/local/cuda/bin:$PATH
   export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
@@ -358,7 +358,7 @@ The model opens on the **HARDWARE** tab:
 ![Jetson HARDWARE tab](screenshots/38_jetson_simulink_hardware_tab.png)
 
 1. ① **Hardware Board** shows `NVIDIA Jetson`.
-2. ② **Hardware Settings** → *Hardware Implementation → Target hardware resources → Board Parameters*: enter the board's **Device Address**, **Username** and **Password** (**Edit**). The app does not copy its SSH credentials into the model.
+2. ② **Hardware Settings** → *Hardware Implementation → Target hardware resources → Board Parameters*: verify **Device Address** and **Username** (pre-filled from your Studio SSH session in V2) and enter the board's **Password** via **Edit**.
 
    ![Board parameters](screenshots/36_drive_hardware_settings.png)
 
@@ -546,10 +546,10 @@ The generated models are not saved automatically — use **Save** in Simulink if
 | *Jetson SSH connection rejected* / target jumps back to Host Windows | Wrong IP (the default `192.168.1.50` was left), user or password; SSH off; different network | Enter the board's real IP / user / password; check `ping` and `ssh user@ip` from the PC. |
 | **Generate Jetson Simulink** is grey | Target is not a connected Jetson or model not validated | Connect (§13) and validate (§6). |
 | Jetson build ends with **SOURCE_ONLY (SSH Connection Error)** | Board not reachable during the remote build | Check the network; or copy `codegen/<type>/<entry>` to the board and run the Makefile there. |
-| *SDL Video Display* / camera errors on the board | Missing SDL 1.2, no camera on `/dev/video0` | `sudo apt install libsdl1.2-dev`; connect a camera; check `ls /dev/video*`. |
-| CUDA not found during the on-board build | `PATH` / `LD_LIBRARY_PATH` not set for the SSH user | Add the CUDA exports to `~/.bashrc` (§12). |
+| *SDL Video Display* / camera / link errors on the board | Missing SDL / OpenCV / GStreamer dev libraries, no camera on `/dev/video0`, or no active X11 session | `sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils`; connect a camera (`ls /dev/video*`); use `SDL_VIDEODRIVER=dummy` for headless SSH. |
+| CUDA not found during the on-board build | `PATH` / `LD_LIBRARY_PATH` not loaded in non-interactive SSH shells | Place CUDA exports above the interactive guard in `~/.bashrc` or in `~/.profile` (§12). |
 | Wrong GPU architecture on Xavier / TX2 | Model uses compute capability 8.7 | Set 7.2 (Xavier) or 6.2 (TX2) in the model's GPU Code settings. |
-| *Python 3 was not found* | No usable interpreter | Install Python 3.10–3.12 (add to PATH) or set `pyenv`; not needed when the exported model exists. |
+| *Python 3 was not found* | No usable interpreter | Install Python 3.9–3.13 (add to PATH) or set `pyenv`; not needed when the exported model exists. |
 | *TensorRT Missing* | GPU Coder TensorRT library not installed | `gpucoder.installTensorRT` |
 | *No C++ compiler selected* | No MEX compiler | `mex -setup C++` → MSVC |
 | Build fails → *Native Fallback* | See the log | `coder.checkGpuInstall` |

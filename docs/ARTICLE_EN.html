@@ -106,7 +106,7 @@ table td[width="50%"] { width: 50%; }
 <p>🌐 <strong>Language / Dil:</strong> <strong>🇬🇧 English</strong> | <a href="MAKALE_TR.html">🇹🇷 Türkçe Oku (MAKALE_TR.md)</a></p>
 <p><br></p>
 <p><img src="app_icon.png" width="120" height="120" alt="YOLO26 Deployment Studio V2 Logo"></p>
-<h1 id="from-onnx-pytorch-to-nvidia-jetson-agx-orin-in-one-window-yolo26-deployment-studio-v2">From ONNX &amp; PyTorch to NVIDIA Jetson AGX Orin in One Window: YOLO26 Deployment Studio V2</h1>
+<h1 id="from-onnx--pytorch-to-nvidia-jetson-agx-orin-in-one-window-yolo26-deployment-studio-v2">From ONNX &amp; PyTorch to NVIDIA Jetson AGX Orin in One Window: YOLO26 Deployment Studio V2</h1>
 <p><strong>A MATLAB, Simulink &amp; GPU Coder Platform for Object Detection and Two-Stage Scene Text OCR (Rotated OBB + Native Latin/Turkish)</strong></p>
 <p><img alt="MATLAB" src="https://img.shields.io/badge/MATLAB-R2026a-e16737" />
 <img alt="GPU Coder" src="https://img.shields.io/badge/GPU%20Coder-TensorRT%20%7C%20cuDNN-76b900" />
@@ -133,7 +133,7 @@ table td[width="50%"] { width: 50%; }
 </blockquote>
 <hr />
 <h2 id="2-whats-new-in-v20">2. What’s New in v2.0</h2>
-<h3 id="dual-task-selector-object-detection-scene-text-ocr">Dual-Task Selector (Object Detection + Scene Text OCR)</h3>
+<h3 id="dual-task-selector-object-detection--scene-text-ocr">Dual-Task Selector (Object Detection + Scene Text OCR)</h3>
 <p>A new <strong>TASK</strong> switcher at the top of the left sidebar lets you jump seamlessly between two computer vision pipelines:</p>
 <ul>
 <li><strong>Object Detection:</strong> <code>YOLO26n / s / m / l / x</code> (COCO 80 classes, <code>640×640</code> input)</li>
@@ -154,7 +154,7 @@ table td[width="50%"] { width: 50%; }
   </tr>
 </table>
 
-<h3 id="two-stage-scene-text-ocr-rotated-obb-latinturkish-support">Two-Stage Scene Text OCR (Rotated OBB + Latin/Turkish Support)</h3>
+<h3 id="two-stage-scene-text-ocr-rotated-obb--latinturkish-support">Two-Stage Scene Text OCR (Rotated OBB + Latin/Turkish Support)</h3>
 <p>The centerpiece of V2 is its production-ready, two-stage OCR architecture:</p>
 <ol>
 <li><strong>Stage 1 — Detection (<code>YOLO26-Text OBB</code>):</strong> Detects horizontal and arbitrarily rotated words using <em>Oriented Bounding Boxes</em>.</li>
@@ -199,7 +199,7 @@ table td[width="50%"] { width: 50%; }
 <p><img alt="Rotated OBB and Native Turkish Diacritics OCR Demo" src="screenshots/v2/demo_ocr_turkish_and_obb.png" /></p>
 <p><em>Figure 3: Real two-stage OCR inference outputs — multi-orientation rotated bounding boxes on the left and native Turkish diacritics (<code>İSTANBUL TÜRKİYE</code>, <code>FİGES MÜHENDİSLİK</code>, <code>ÖLÇÜM ÇÖZÜMÜ</code>, <code>ŞEHİR GÜVENLİĞİ</code>, <code>ğüşıöç</code>) on the right.</em></p>
 <hr />
-<h2 id="3-one-click-jetson-drive-simulink-pipelines-yolo26ocr-api">3. One-Click Jetson &amp; DRIVE Simulink Pipelines + <code>YOLO26OCR</code> API</h2>
+<h2 id="3-one-click-jetson--drive-simulink-pipelines--yolo26ocr-api">3. One-Click Jetson &amp; DRIVE Simulink Pipelines + <code>YOLO26OCR</code> API</h2>
 <p>Clicking <strong>Generate Jetson Simulink</strong> automatically builds the complete Embedded Coder + GPU Coder Simulink model matching your active task (<code>YOLO26_Jetson_Auto</code>, <code>YOLO26_OCR_Jetson_Auto</code>, or <code>YOLO26_TextDet_Jetson_Auto</code>). V4L2 camera capture, letterbox preprocessing, TensorRT/cuDNN inference, drawing, SDL display, and <strong><code>CLOCK_MONOTONIC</code></strong> terminal FPS telemetry are wired automatically.</p>
 <p>From the same dialog, you can target <strong>Generic (Orin, Nano, TX2)</strong>, <strong>Xavier</strong>, or <strong>NVIDIA DRIVE</strong> hardware boards.</p>
 <p><img alt="Auto-Generated NVIDIA Jetson Simulink Pipelines" src="screenshots/v2/simulink_jetson_pipelines.png" /></p>
@@ -250,7 +250,7 @@ ocr.visualize(imread(&quot;sample_image.png&quot;), res);
 </tr>
 </tbody>
 </table>
-<h3 id="full-ocr-resolution-scaling-640-960-1280-1920-compute-fps">Full OCR Resolution Scaling (<code>640 / 960 / 1280 / 1920</code> Compute FPS)</h3>
+<h3 id="full-ocr-resolution-scaling-640--960--1280--1920-compute-fps">Full OCR Resolution Scaling (<code>640 / 960 / 1280 / 1920</code> Compute FPS)</h3>
 <table>
 <thead>
 <tr>
@@ -307,7 +307,7 @@ ocr.visualize(imread(&quot;sample_image.png&quot;), res);
 <li><strong>Transparent limitation:</strong> The single non-passing cell in the 132-cell matrix is MATLAB R2026a’s PT2 standalone <em><code>YOLO26x-Text @ 1920 Det Only</code></em> (<code>~11.6M</code>-line <code>.cu</code> codegen limit). ONNX has no such limitation.</li>
 </ul>
 <hr />
-<h2 id="5-packaging-source-protection-one-click-setup">5. Packaging, Source Protection &amp; One-Click Setup</h2>
+<h2 id="5-packaging-source-protection--one-click-setup">5. Packaging, Source Protection &amp; One-Click Setup</h2>
 <p>Compared to the <code>~382 MB</code> v1.0 installer, V2 shrinks to a lean <strong><code>96.5 MB</code></strong> smart starter package:</p>
 <ul>
 <li><strong>14 Nano starter models bundled:</strong> <code>YOLO26n</code> ObjDet + <code>YOLO26n-Text</code> (<code>640/960/1280/1920</code> ONNX + <code>640</code> PT2) + <code>PP-OCRv5</code> work offline immediately. Larger <code>s / m / l / x</code> models download and export automatically on demand.</li>
@@ -318,7 +318,7 @@ ocr.visualize(imread(&quot;sample_image.png&quot;), res);
 <blockquote class="alert-tip"><span class="alert-title">TIP</span><p><strong>Upgrading from v1.0?</strong> Uninstall any older v1.0 YOLO26 Add-On via MATLAB’s <strong>Add-On Manager</strong> before installing V2 to avoid path shadowing.</p>
 </blockquote>
 <hr />
-<h2 id="6-download-documentation-benchmarks">6. Download, Documentation &amp; Benchmarks</h2>
+<h2 id="6-download-documentation--benchmarks">6. Download, Documentation &amp; Benchmarks</h2>
 <ul>
 <li><strong>GitHub Repository (EN &amp; TR Docs + Reports):</strong> <a href="https://github.com/dogukankilinc/YOLO26-MATLAB-Studio">dogukankilinc/YOLO26-MATLAB-Studio</a></li>
 <li><strong>Direct v2.0.0 Installer (<code>.mlappinstall</code> — <code>96.5 MB</code>):</strong> <a href="https://github.com/dogukankilinc/YOLO26-MATLAB-Studio/releases/tag/v2.0.0">releases/tag/v2.0.0</a></li>

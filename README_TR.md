@@ -110,11 +110,11 @@ Bir nesne dedektörünü veya sahne metni okuma (OCR) modelini eğitim ortamınd
 
 | Model | `ONNX TRT FP16` | `ONNX TRT FP32` | `ONNX cuDNN FP32` | `PT2 cuDNN FP32` |
 |---|---:|---:|---:|---:|
-| **`YOLO26n-Text`** | **24.82** / 20.14 / 14.52 / **8.80** | 24.62 / **20.42** / **14.84** / 8.45 | 19.62 / 17.44 / 13.10 / 7.50 | 5.60 / 4.37 / 3.20 / 1.56 |
-| **`YOLO26s-Text`** | 23.42 / **17.19** / **11.63** / **6.45** | **23.55** / 16.24 / 11.27 / 5.99 | 20.66 / 14.67 / 10.32 / 5.39 | 4.20 / 2.88 / 1.89 / 1.20 |
-| **`YOLO26m-Text`** | **19.34** / **12.14** / **7.95** / **4.09** | 18.43 / 11.28 / 7.20 / 3.72 | 15.65 / 9.86 / 6.36 / 2.96 | 2.73 / 1.59 / 0.99 / 0.66 |
-| **`YOLO26l-Text`** | **17.24** / **10.55** / **6.94** / **3.48** | 16.12 / 9.76 / 6.09 / 3.13 | 14.18 / 8.57 / 5.47 / 2.57 | 2.41 / 1.39 / 0.87 / 0.43 |
-| **`YOLO26x-Text`** | **13.77** / **7.57** / **4.89** / **2.50** | 11.96 / 6.63 / 4.18 / 2.07 | 10.31 / 5.65 / 3.40 / 1.59 | 1.47 / 0.85 / 0.52 / 0.29 |
+| **`YOLO26n-Text`** | **24,82** / 20,14 / 14,52 / **8,80** | 24,62 / **20,42** / **14,84** / 8,45 | 19,62 / 17,44 / 13,10 / 7,50 | 5,60 / 4,37 / 3,20 / 1,56 |
+| **`YOLO26s-Text`** | 23,42 / **17,19** / **11,63** / **6,45** | **23,55** / 16,24 / 11,27 / 5,99 | 20,66 / 14,67 / 10,32 / 5,39 | 4,20 / 2,88 / 1,89 / 1,20 |
+| **`YOLO26m-Text`** | **19,34** / **12,14** / **7,95** / **4,09** | 18,43 / 11,28 / 7,20 / 3,72 | 15,65 / 9,86 / 6,36 / 2,96 | 2,73 / 1,59 / 0,99 / 0,66 |
+| **`YOLO26l-Text`** | **17,24** / **10,55** / **6,94** / **3,48** | 16,12 / 9,76 / 6,09 / 3,13 | 14,18 / 8,57 / 5,47 / 2,57 | 2,41 / 1,39 / 0,87 / 0,43 |
+| **`YOLO26x-Text`** | **13,77** / **7,57** / **4,89** / **2,50** | 11,96 / 6,63 / 4,18 / 2,07 | 10,31 / 5,65 / 3,40 / 1,59 | 1,47 / 0,85 / 0,52 / 0,29 |
 
 *Tam rapor, ilk açılış (init) süreleri, ham CSV verileri ve etkileşimli HTML görüntüleyici:* [`docs/reports/AGX_Orin_YOLO26_Full_FPS_Report.md`](docs/reports/AGX_Orin_YOLO26_Full_FPS_Report.md) · [`AGX_Orin_YOLO26_Full_FPS_Report.html`](docs/reports/AGX_Orin_YOLO26_Full_FPS_Report.html)
 
@@ -161,7 +161,8 @@ Bir nesne dedektörünü veya sahne metni okuma (OCR) modelini eğitim ortamınd
 | Deep Learning Toolbox, MATLAB Coder, GPU Coder, Parallel Computing Toolbox, Computer Vision Toolbox, Image Processing Toolbox | **Her zaman** |
 | GPU Coder Interface for Deep Learning | **Her zaman** (TensorRT / cuDNN) |
 | Deep Learning Toolbox Converter for ONNX Model Format | ONNX iş akışı (Object Detection & Text OCR) |
-| Deep Learning Toolbox Converter for PyTorch Model Format, MATLAB Coder Support Package for PyTorch and LiteRT Models | PT2 iş akışı |
+| MATLAB Coder Support Package for PyTorch and LiteRT Models *(+ bir kez `coder.torchSetup`)* | PT2 iş akışı *(`loadPyTorchExportedProgram` için Torch-MLIR çalışma zamanı gereklidir; `Converter for PyTorch Model Format` opsiyonel/eskidir)* |
+| MATLAB Coder Interface for Deep Learning | Önerilen (Simulink host ONNX S-function derlemesi için) |
 | MATLAB Support Package for USB Webcams | Kamera testleri (yoksa yalnızca simülasyon modu) |
 | Simulink, Simulink Coder | Simulink modelleri |
 | Embedded Coder, MATLAB Coder Support Package for NVIDIA Jetson and NVIDIA DRIVE Platforms | **Jetson / DRIVE** hedefleri |
@@ -172,8 +173,8 @@ Bir nesne dedektörünü veya sahne metni okuma (OCR) modelini eğitim ortamınd
 |---|---|
 | Kart | NVIDIA Jetson (test edilen: **Jetson AGX Orin**) veya NVIDIA DRIVE AGX |
 | Yazılım | MATLAB R2026a destekli JetPack / DRIVE OS; CUDA, cuDNN ve TensorRT kurulu |
-| Simulink modeli | Görüntü bloğu için SDL 1.2 (`libsdl1.2-dev`), `/dev/video0` üzerinde USB/CSI kamera |
-| Ortam | SSH kullanıcısının `PATH` / `LD_LIBRARY_PATH` ayarlarında CUDA tanımlı (ör. `~/.bashrc`) |
+| Simulink modeli | `sudo apt install libsdl1.2-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config v4l-utils`, `/dev/video0` üzerinde USB/CSI kamera *(aktif X11 masaüstü olmadan SSH üzerinden başsız çalıştırmak için `SDL_VIDEODRIVER=dummy` kullanın)* |
+| Ortam | **Non-interactive** SSH kabukları için CUDA `PATH` / `LD_LIBRARY_PATH` tanımlı olmalı (export satırlarını `~/.bashrc` dosyasındaki etkileşimli kontrol bloğunun **üstüne**, ya da `~/.profile` / `/etc/environment` içine ekleyin) |
 | Ağ | Kart ve PC aynı ağda, SSH açık (IP adresi, kullanıcı adı, parola) |
 
 ---
